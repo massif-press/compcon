@@ -164,7 +164,7 @@
     let pilotData
     try {
       let importedData = await ImportData<any>(file.target.files[0])
-      importedData = JSON.parse(importedData)
+      if (typeof importedData === 'string') importedData = JSON.parse(importedData)
       data = importedData.groupData
       pilotData = importedData.pilotData
     } catch (error) {

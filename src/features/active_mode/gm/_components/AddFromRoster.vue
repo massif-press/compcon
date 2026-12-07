@@ -57,7 +57,7 @@
                 class="mt-n1"
               />
               <span class="text-cc-overline text-disabled flex-grow-1">
-                {{ group || 'No Group' }}
+                {{ group || $t('pm.roster.noGroup') }}
               </span>
               <v-icon
                 :icon="collapsedGroups[group] ? 'mdi-chevron-right' : 'mdi-chevron-down'"
@@ -557,7 +557,8 @@
             p.Name.toLowerCase().includes(searchLower)
         )
       }
-      if (pilots.length) result[group.Name] = pilots
+      if (pilots.length)
+        result[group.ID === 'no_group' ? t('pm.roster.noGroup') : group.Name] = pilots
     }
     return result
   })

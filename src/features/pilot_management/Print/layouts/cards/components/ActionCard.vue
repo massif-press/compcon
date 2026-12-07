@@ -9,7 +9,7 @@
       <b>{{ $t('common.action') }}</b>
     </div>
     <action-internal :action="action" />
-    <div style="position: absolute; bottom: 1px; right: 1px">
+    <div class="mt-auto align-self-end mr-n1 mb-n1">
       <v-icon
         v-if="action.IsPilotAction"
         icon="cc:pilot"

@@ -56,11 +56,6 @@ class ActiveEffectEvent {
     this.Attack = effect.Attack
     this.TargetDefense = effect.TargetDefense
     this.EncounterInstance = instance
-    if (this.TargetType === 'self')
-      this._targets = [new ActiveEventTarget(this, this.Initiator, effect)]
-    else if (this.IsPcLocal)
-      this._targets = [new ActiveEventTarget(this, null as unknown as CombatantData, effect)]
-    else this._targets = [null as unknown as ActiveEventTarget]
     this._aoe = effect.IsAoE
 
     this.Accuracy = effect.Accuracy || 0
@@ -124,7 +119,7 @@ class ActiveEffectEvent {
       )
     if (this.DamageEvents[0]) {
       this.SaveHalf = effect.Damage[0].SaveHalf
-      this.Save = effect.Damage[0].Save?.Stat
+      this.Save = effect.Damage[0].Save?.Stat ?? this.Save
     }
 
     if (effect.BonusDamage && this.DamageEvents[0] && this.DamageEvents[0].BonusDamageEvent) {
@@ -137,23 +132,29 @@ class ActiveEffectEvent {
 
     if (effect.AddStatus?.length) {
       this.StatusEvents = effect.AddStatus.map(s => new StatusEvent(s))
-      this.Save = effect.AddStatus[0].Save?.Stat
+      this.Save = effect.AddStatus[0].Save?.Stat ?? this.Save
     }
 
     if (effect.AddSpecial?.length) {
       this.SpecialEvents = effect.AddSpecial.map(s => new SpecialEvent(s))
-      this.Save = effect.AddSpecial[0].Save?.Stat
+      this.Save = effect.AddSpecial[0].Save?.Stat ?? this.Save
     }
 
     if (effect.AddOther?.length) {
       this.OtherEvents = effect.AddOther.map(o => new OtherEvent(o))
-      this.Save = effect.AddOther[0].Save?.Stat
+      this.Save = effect.AddOther[0].Save?.Stat ?? this.Save
     }
 
     if (effect.AddResist?.length) {
       this.ResistEvents = effect.AddResist.map(r => new ResistEvent(r))
-      this.Save = effect.AddResist[0].Save?.Stat
+      this.Save = effect.AddResist[0].Save?.Stat ?? this.Save
     }
+
+    if (this.TargetType === 'self')
+      this._targets = [new ActiveEventTarget(this, this.Initiator, effect)]
+    else if (this.IsPcLocal)
+      this._targets = [new ActiveEventTarget(this, null as unknown as CombatantData, effect)]
+    else this._targets = [null as unknown as ActiveEventTarget]
 
     if (effect.IsAutoSelfResist) this.SetTarget(initiator, 0)
   }
@@ -409,7 +410,11 @@ class ActiveEffectEvent {
   private _applyAll() {
     this.RecordAction(this.Targets)
     this.Targets.forEach(t => {
-      if (!t || !t.Combatant) return
+      if (!t) return
+      if (!t.Combatant) {
+        if (this.IsPcLocal) this.DamageEvents.forEach(de => t.ApplyDamage(de))
+        return
+      }
       this.DamageEvents.forEach(de => {
         t.ApplyDamage(de)
       })

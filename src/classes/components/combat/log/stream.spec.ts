@@ -158,7 +158,7 @@ describe('planning an import', () => {
     expect(out[0].source).toBe('gm')
   })
 
-  it('describes an incoming stream well enough for a player to recognise it', () => {
+  it('describes an incoming stream well enough for a player to recognize it', () => {
     expect(candidateOf(gmStream())).toMatchObject({
       encounterId: 'enc-1',
       encounterName: 'Test Encounter',

@@ -2,6 +2,7 @@ import { CompendiumStore } from '@/features/compendium/store'
 import { DiceRoller } from '@/classes/dice/DiceRoller'
 import type { RollableTable, ITableRoll } from '@/classes/narrative/elements/RollableTable'
 import { DamageType } from '../../enums'
+import { NpcFeatureType } from '@/classes/npc/feature/NpcFeature'
 import { StatKey } from './stats/Stats'
 import { hasUsesRemaining } from './AttackRules'
 import { itemRef } from './log/refs'
@@ -314,6 +315,15 @@ function equipmentOptions(
   cc: CombatController,
   target: 'mount' | 'system'
 ): { id: string; label: string; items: any[] }[] {
+  const features = (cc.Parent as any)?.NpcFeatureController?.Features
+  if (features) {
+    return features
+      .filter((f: any) =>
+        target === 'mount' ? f.FeatureType === NpcFeatureType.Weapon : f.IsSystem
+      )
+      .filter(isDestroyable)
+      .map((f: any, i: number) => ({ id: String(i), label: f.Name, items: [f] }))
+  }
   const loadout = (cc.Parent as any)?.MechLoadoutController?.ActiveLoadout
   if (!loadout) return []
   if (target === 'mount') {

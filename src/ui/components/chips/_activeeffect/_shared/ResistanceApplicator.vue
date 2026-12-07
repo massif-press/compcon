@@ -18,6 +18,7 @@
           variant="outlined"
           flat
           tile
+          @update:model-value="r.Resist = $event"
         />
         <base-duration-display
           v-if="r.Duration"
@@ -27,13 +28,14 @@
       <v-col>
         <div class="text-cc-overline text-disabled">{{ $t('ui.combat.resistanceType') }}</div>
         <v-select
-          :model-value="r.resistTypes"
+          :model-value="r.ResistType"
           :items="resistTypes"
           density="compact"
           hide-details
           variant="outlined"
           flat
           tile
+          @update:model-value="r.ResistType = $event"
         />
       </v-col>
     </v-row>

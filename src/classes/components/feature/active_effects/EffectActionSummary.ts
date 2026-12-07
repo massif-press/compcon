@@ -11,6 +11,13 @@ function hitResultLabel(result: string): string {
   return result.toUpperCase()
 }
 
+function resistName(condition: string, type: string): string {
+  return t('combat.summary.resistName', {
+    condition: t(`active.dmgCond.${condition.toLowerCase()}`),
+    type: type === 'all' ? t('common.all') : enumLabel('damageType', type),
+  })
+}
+
 function withDuration(str: string, duration?: string): string {
   return duration ? `${str} ${t('combat.summary.forDuration', { duration })}` : str
 }
@@ -111,7 +118,7 @@ class ActionSummary {
   private summarizeEvents(events: any[], perspective: 'initiator' | 'target'): string[] {
     if (!events || events.length === 0) return []
     return events.map(e => {
-      const eventName = e.StatusName || `${e.ResistType} ${e.Resist}`
+      const eventName = e.StatusName || resistName(e.ResistType, e.Resist)
       let str = ''
       const save = { roll: e.SaveRolledValue, target: e.SaveTarget }
       const outcome = withDuration(
@@ -150,6 +157,7 @@ class ActionSummary {
 
   public static fromActiveEffectEvent(event: ActiveEffectEvent): ActionSummaryData {
     const initiator = event.Initiator.actor.CombatController.RootActor
+    const affected = event.Targets.filter(t => !t?.Avoided)
     return {
       initiatorName: event.Initiator.Label,
       initiatorType: initiator.ItemType,
@@ -157,10 +165,13 @@ class ActionSummary {
       effectName: event.Effect.Name,
       activation: (event.Effect as any).Activation,
       damageEvents: this.processSubEventArray(event.DamageEvents, event.Targets),
-      statusEvents: this.processSubEventArray(event.StatusEvents, event.Targets),
-      otherEvents: this.processSubEventArray(event.OtherEvents, event.Targets),
-      specialEvents: this.processSubEventArray(event.SpecialEvents, event.Targets),
-      resistEvents: this.processSubEventArray(event.ResistEvents, event.Targets),
+      statusEvents: this.processSubEventArray(
+        event.StatusEvents.filter(s => !s.Skip),
+        affected
+      ),
+      otherEvents: this.processSubEventArray(event.OtherEvents, affected),
+      specialEvents: this.processSubEventArray(event.SpecialEvents, affected),
+      resistEvents: this.processSubEventArray(event.ResistEvents, affected),
     }
   }
 

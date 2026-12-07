@@ -64,10 +64,12 @@ a {
 
 .fade-select {
   opacity: 0.45;
+  --v-icon-opacity: 0.45;
 }
 
 .fade-select:hover {
   opacity: 1;
+  --v-icon-opacity: 1;
   transition: all 0.25s;
 }
 

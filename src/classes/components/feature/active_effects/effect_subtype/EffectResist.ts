@@ -5,11 +5,17 @@ interface IEffectResistData {
   vulnerable?: string
   vulnerability?: string
   immunity?: string
+  val?: string
   save?: string | { stat: string; aoe?: boolean }
   aoe?: boolean
   duration?: string
   target?: 'self' | 'ally' | 'enemy' | 'any'
   attack?: 'melee' | 'ranged' | 'tech'
+}
+
+const RESIST_VAL: Record<string, 'Vulnerability' | 'Immunity'> = {
+  immunity: 'Immunity',
+  vulnerability: 'Vulnerability',
 }
 
 class EffectResist {
@@ -29,7 +35,7 @@ class EffectResist {
       this.ResistType = 'Immunity'
       this.Resist = data.immunity
     } else {
-      this.ResistType = 'Resistance'
+      this.ResistType = RESIST_VAL[data.val ?? ''] ?? 'Resistance'
       this.Resist = data.resist || (data as any).resistance || 'all'
     }
     this.AoE = data.aoe || false

@@ -169,6 +169,13 @@ class CoreSystem {
       : this._passiveEffect
   }
 
+  public get HasPassive(): boolean {
+    return !!this.PassiveEffect || this.PassiveActions.length > 0
+  }
+  public get HasActive(): boolean {
+    return !!this.ActiveEffect || this.ActiveActions.length > 0 || this.Deployables.length > 0
+  }
+
   private Features(type: string): any[] {
     return []
   }

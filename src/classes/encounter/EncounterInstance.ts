@@ -1,4 +1,4 @@
-import { markRaw } from 'vue'
+import { markRaw, reactive } from 'vue'
 import { i18n } from '@/i18n'
 import logger from '@/user/logger'
 import {
@@ -25,6 +25,7 @@ import type { ICombatant } from '../components/combat/ICombatant'
 import { ItemType } from '../enums'
 import { Pilot, PilotData } from '../pilot/Pilot'
 import { Placeholder } from './Placeholder'
+import { NarrativeController } from '../narrative/NarrativeController'
 import { deployToCombatant } from '../components/feature/deployable/DeployableInstance'
 import { Eidolon } from '../npc/eidolon/Eidolon'
 import { combatantRef } from '../components/combat/log/refs'
@@ -202,7 +203,11 @@ class EncounterInstance implements ISaveable, ICloudSyncable {
     }
 
     this._cachedEncounterData = markRaw(Encounter.Serialize(this.Encounter))
+    this.Encounter.IsInstance = true
     markRaw(this.Encounter)
+    this.Encounter.NarrativeController = reactive(
+      this.Encounter.NarrativeController
+    ) as NarrativeController
 
     this.Combatants.forEach(c => {
       c.actor.IsEncounterInstance = true
@@ -389,6 +394,14 @@ class EncounterInstance implements ISaveable, ICloudSyncable {
 
   public async Save(): Promise<void> {
     await this.SaveController.save()
+  }
+
+  public async SaveEncounterNotes(): Promise<void> {
+    if (this._cachedEncounterData) {
+      NarrativeController.Serialize(this.Encounter, this._cachedEncounterData)
+      this._cachedEncounterData.note = this.Encounter.Note
+    }
+    await this.Save()
   }
 
   public get Created(): number {

@@ -41,16 +41,19 @@ describe('end round lifecycle', () => {
     expect(kinds()).toContain('round.start')
   })
 
-  it('clears an unlimited used mark at the boundary and leaves a limited one', () => {
-    const plain: any = { Name: 'Plain', Used: true, IsLimited: false, Uses: 0, MaxUses: 0 }
-    const limited: any = { Name: 'Ltd', Used: true, IsLimited: true, Uses: 1, MaxUses: 1 }
-    Object.defineProperty(cc(), 'AllEquipment', { get: () => [plain, limited] })
+  it('clears an unlimited weapon used mark at the boundary and leaves a limited one', () => {
+    const item = (over: any) => ({ Used: true, IsLimited: false, Uses: 0, MaxUses: 0, ...over })
+    const plain: any = item({ Name: 'Plain', ItemType: 'MechWeapon' })
+    const limited: any = item({ Name: 'Ltd', ItemType: 'MechWeapon', IsLimited: true, Uses: 1 })
+    const system: any = item({ Name: 'Sys', ItemType: 'MechSystem' })
+    Object.defineProperty(cc(), 'AllEquipment', { get: () => [plain, limited, system] })
 
     cc().EndRound()
 
     expect(plain.Used).toBe(false)
     expect(limited.Used).toBe(true)
     expect(limited.Uses).toBe(1)
+    expect(system.Used).toBe(true)
   })
 
   it('leaves a silent secondary controller out of the round record', () => {

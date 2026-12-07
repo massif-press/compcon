@@ -136,6 +136,7 @@ class Encounter implements INarrativeElement, ISaveable, IFolderPlaceable {
   private _environment?: EnvironmentInstance
 
   public ImageTag: ImageTag = ImageTag.Map
+  public IsInstance = false
   public SaveController: SaveController
   public CloudController: CloudController
   public PortraitController: PortraitController

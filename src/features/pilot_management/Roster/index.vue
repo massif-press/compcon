@@ -16,12 +16,18 @@
         md="auto">
         <div>
           <div class="heading h1"
-            style="line-height: 0">
+            :style="mobile ? 'line-height: 1' : 'line-height: 0'">
             {{ $t('common.pilotRoster') }}
             <span v-if="rosterSearch"
               class="text-caption text-italic text-disabled">
               <br v-if="mobile" />
               {{ $t('pm.roster.hiddenPilots', { n: hiddenPilotCount }, hiddenPilotCount) }}
+              <v-btn icon="mdi-close-circle-outline"
+                size="x-small"
+                variant="text"
+                :aria-label="$t('pm.roster.clearSearch')"
+                :title="$t('pm.roster.clearSearch')"
+                @click="rosterSearch = ''" />
             </span>
           </div>
         </div>
@@ -71,7 +77,10 @@
     <v-divider />
     <v-footer app
       density="compact"
-      class="border-t">
+      class="border-t flex-nowrap"
+      :class="mobile && 'px-2'"
+      style="container-type: inline-size; --fit-width: 55cqw; --fit-k: 0.8"
+      :style="mobile && fitText([$t('common.organize'), $t('pm.roster.addGroup')].join(' '))">
       <cc-dialog :title="$t('common.organize')"
         icon="mdi-queue-first-in-last-out"
         :close-on-click="false"
@@ -84,7 +93,7 @@
             @click="open">
             <v-icon start
               icon="mdi-queue-first-in-last-out" />
-            {{ $t('common.organize') }}
+            <span :class="mobile && 'cc-fit-text roster-footer-label'">{{ $t('common.organize') }}</span>
           </cc-button>
         </template>
         <organizer type="pilot" />
@@ -93,6 +102,7 @@
 
       <cc-text-field v-if="!mobile"
         v-model="rosterSearch"
+        autocomplete="off"
         density="compact"
         variant="outlined"
         color="primary"
@@ -115,6 +125,7 @@
         <v-card min-width="260px">
           <v-card-text class="pa-2">
             <v-text-field v-model="rosterSearch"
+              autocomplete="off"
               density="compact"
               variant="outlined"
               hide-details
@@ -132,7 +143,7 @@
             size="small"
             prepend-icon="mdi-plus"
             @click="props.onClick($event)">
-            {{ $t('pm.roster.addGroup') }}
+            <span :class="mobile && 'cc-fit-text roster-footer-label'">{{ $t('pm.roster.addGroup') }}</span>
           </cc-button>
         </template>
         <v-card tile
@@ -188,6 +199,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useDisplay } from 'vuetify'
+import { fitText } from '@/util/fitText'
 import { Sortable } from 'sortablejs-vue3'
 import Organizer from './components/Organizer.vue'
 import GroupPanel from './components/GroupPanel.vue'
@@ -250,3 +262,9 @@ function onGroupReorder(event: any) {
   PilotGroupStore().ReorderGroupByIndex(group, event.newIndex)
 }
 </script>
+
+<style scoped>
+.roster-footer-label {
+  letter-spacing: 0.05em;
+}
+</style>

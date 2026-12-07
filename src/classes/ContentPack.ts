@@ -266,11 +266,12 @@ class ContentPack {
 
     self._Reserves = build('reserves', self._data.reserves, x => new Reserve(x, self))
 
-    self._DowntimeActions = build(
-      'downtimeActions',
-      self._data.downtimeActions,
-      x => new DowntimeAction(x, self)
-    )
+    self._DowntimeActions = [
+      ...build('downtimeActions', self._data.downtimeActions, x => new DowntimeAction(x, self)),
+      ...(Array.isArray(self._data.actions) ? self._data.actions : [])
+        .filter(x => String(x?.activation) === 'Downtime' && !invalidField('actions', x))
+        .map(x => new DowntimeAction(x as unknown as IDowntimeActionData, self)),
+    ]
 
     this._syncVisibility()
   }
@@ -510,7 +511,7 @@ class ContentPack {
       ...this._EidolonLayers,
       ...this._Statuses,
       ...this._Environments,
-      ...this._PlayerActions,
+      ...this._PlayerActions.filter(x => !x.IsDowntimeAction),
       ...this._Sitreps,
       ...this._Bonds,
       ...this._Reserves,

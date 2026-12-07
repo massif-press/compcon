@@ -264,7 +264,7 @@
       <div v-html-safe="t.Description" />
     </div>
 
-    <div style="position: absolute; bottom: 4px; left: 4px; right: 4px">
+    <div class="mt-auto pt-2">
       <div
         class="caption text-center text-primary mt-2"
         style="letter-spacing: 5px; font-size: 10px"
@@ -280,7 +280,7 @@
           {{ mech.Frame.CoreSystem.Name }}
         </div>
         <v-divider class="my-1" />
-        <div v-if="mech.Frame.CoreSystem.PassiveEffect">
+        <div v-if="mech.Frame.CoreSystem.HasPassive">
           <span class="font-weight-bold">
             {{
               mech.Frame.CoreSystem.PassiveName
@@ -289,11 +289,12 @@
             }}
           </span>
           <div
+            v-if="mech.Frame.CoreSystem.PassiveEffect"
             v-html-safe="mech.Frame.CoreSystem.PassiveEffect"
             class="caption"
           />
         </div>
-        <template v-if="mech.Frame.CoreSystem.ActiveEffect">
+        <template v-if="mech.Frame.CoreSystem.HasActive">
           <div class="font-weight-bold">
             {{
               mech.Frame.CoreSystem.ActiveName
@@ -302,6 +303,7 @@
             }}
           </div>
           <div
+            v-if="mech.Frame.CoreSystem.ActiveEffect"
             v-html-safe="mech.Frame.CoreSystem.ActiveEffect"
             class="caption"
           />

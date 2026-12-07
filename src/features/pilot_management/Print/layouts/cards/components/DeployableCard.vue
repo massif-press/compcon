@@ -170,18 +170,18 @@
         :action="action"
       />
     </div>
-    <div style="position: absolute; bottom: 1px; right: 1px">
+    <div class="mt-auto align-self-end mr-n1 mb-n1">
       <v-icon
         v-for="a in actions"
         :key="a.ID"
         :icon="a.Icon"
         :color="a.Color"
-        Size="40"
+        size="40"
       />
       <v-icon
         icon="cc:drone"
         color="primary"
-        Size="40"
+        size="40"
       />
     </div>
   </card>

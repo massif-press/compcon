@@ -145,7 +145,7 @@
 
     i = i.concat(props.mech.SpecialEquipment.filter(x => x.ItemType === 'WeaponMod') as WeaponMod[])
 
-    if (isAICapacityFull()) i = i.filter(x => !x.IsAI)
+    if (isAICapacityFull(props.weapon.Mod)) i = i.filter(x => !x.IsAI)
 
     return i
   })

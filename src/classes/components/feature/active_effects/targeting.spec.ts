@@ -4,6 +4,9 @@ import { Encounter } from '@/classes/encounter/Encounter'
 import { EncounterInstance } from '@/classes/encounter/EncounterInstance'
 import { ActiveEffect } from './ActiveEffect'
 import { ActiveEffectEvent } from './ActiveEffectEvent'
+import { ActionSummary } from './EffectActionSummary'
+import { EffectStatus } from './effect_subtype/EffectStatus'
+import { EffectResist } from './effect_subtype/EffectResist'
 import { NpcStatus } from '@/classes/enums'
 import type { CombatantData } from '@/classes/encounter/Encounter'
 
@@ -75,7 +78,7 @@ describe('a trait that only resists, only for its bearer', () => {
       initiator.actor
     )
 
-  it('is recognised as needing no interface at all', () => {
+  it('is recognized as needing no interface at all', () => {
     expect(trait().IsAutoSelfResist).toBe(true)
   })
 
@@ -127,5 +130,60 @@ describe('a self-targeted effect on a downed actor', () => {
 
     expect(event.TargetType).toBe('self')
     expect(event.AvailableTargets.map(t => t.id)).toContain(initiator.id)
+  })
+})
+
+describe('an effect with a save and statuses', () => {
+  const saveFor = (data: Record<string, unknown>) =>
+    new ActiveEffectEvent(
+      initiator,
+      new ActiveEffect({ name: 'Test Effect', ...data } as any, initiator.actor),
+      instance
+    ).Save
+
+  it('keeps the effect save when the statuses carry none of their own', () => {
+    expect(saveFor({ save: 'hull', add_status: [{ id: 'prone' }] })).toBe('hull')
+  })
+
+  it('uses the status save when it has one', () => {
+    expect(saveFor({ add_status: [{ id: 'prone', save: 'agi' }] })).toBe('agi')
+  })
+})
+
+describe('status, resist, and special data', () => {
+  it('finds a status whose id uses different separators', () => {
+    expect(new EffectStatus('lock_on').Status.ID).toBe('lockon')
+  })
+
+  it('reads a resist type given as val', () => {
+    expect(new EffectResist({ resist: 'all', val: 'immunity' } as any).ResistType).toBe('Immunity')
+  })
+
+  it('applies and summarizes an immunity to all and a timed special', () => {
+    const event = new ActiveEffectEvent(
+      initiator,
+      new ActiveEffect(
+        {
+          name: 'Test Effect',
+          save: 'eng',
+          add_resist: [{ resist: 'all', val: 'immunity' }],
+          add_special: [{ attribute: 'Test Special', duration: 'next_turn_end_target' }],
+        } as any,
+        initiator.actor
+      ),
+      instance
+    )
+    event.SetTarget(npc, 0)
+    event.Targets[0].SaveRolledValue = 1
+
+    const summary = new ActionSummary(ActionSummary.fromActiveEffectEvent(event)).Summarize(
+      initiator.actor.ID
+    )
+    event.ApplyAll()
+
+    expect(npc.actor.CombatController.GetResistance('kinetic')).toBe('immunity')
+    expect(summary).toContain('Immunity (All)')
+    expect(summary).toContain("End of Target's Next Turn")
+    expect(summary).not.toContain('next_turn_end_target')
   })
 })

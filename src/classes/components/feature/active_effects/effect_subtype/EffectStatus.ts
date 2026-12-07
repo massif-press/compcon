@@ -34,7 +34,8 @@ class EffectStatus {
   }
 
   public get Status(): Status {
-    const status = CompendiumStore().Statuses.find(s => s.ID === this._statusId)
+    const norm = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const status = CompendiumStore().Statuses.find(s => norm(s.ID) === norm(this._statusId))
     if (!status) {
       logger.error(`Status with ID '${this._statusId}' not found in compendium.`)
       return new Status({

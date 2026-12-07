@@ -205,7 +205,7 @@ describe('overcharge state', () => {
     expect(cc().CombatActions.Overcharge).toBe(false)
   })
 
-  it('is cancelled by handing the overcharge slot back', () => {
+  it('is canceled by handing the overcharge slot back', () => {
     cc().StartOvercharge()
     cc().SetCombatAction('overcharge', true)
 
