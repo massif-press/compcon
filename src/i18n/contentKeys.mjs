@@ -145,6 +145,14 @@ export function nestedEntries(_collection, item) {
       if (v && typeof v === 'object' && !Array.isArray(v)) {
         const p = `${prefix}.${SINGLE_CONTAINERS[key]}`
         emit(v, p)
+        if (key === 'table' && Array.isArray(v.results))
+          for (const row of v.results)
+            if (row && typeof row.text === 'string' && row.text.trim())
+              out.push({
+                prefix: `${p}.row_${row.min}_${row.max}`,
+                obj: row,
+                fields: { text: row.text },
+              })
         walk(v, p)
       }
     }
@@ -232,6 +240,20 @@ export function markupFault(str) {
     } else stack.push(tag)
   }
   return stack.length ? `unclosed <${stack[stack.length - 1]}>` : null
+}
+
+export function listPrefix(list) {
+  return `list_${list}`
+}
+
+export function listEntries(lists) {
+  return Object.entries(lists ?? {}).flatMap(([name, items]) =>
+    Array.isArray(items)
+      ? items.flatMap((v, i) =>
+          typeof v === 'string' && v.trim() ? [[`${listPrefix(name)}.item_${i}`, v]] : []
+        )
+      : []
+  )
 }
 
 // glossary has no id and is rendered directly

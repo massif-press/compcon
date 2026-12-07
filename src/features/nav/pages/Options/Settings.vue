@@ -54,7 +54,7 @@
             v-model="theme"
             :items="themes"
             :item-title="item => `${item.name}`"
-            :item-subtitle="item => `${item.category}`"
+            :item-subtitle="item => `${item.categoryLabel}`"
           />
 
           <i
@@ -363,6 +363,7 @@
     TRANSLATION_COMPONENTS,
   } from '@/i18n/completeness'
   const t = i18n.global.t
+  const te = (key: string) => i18n.global.te(key, 'en')
   import { exportAll, importAll } from '@/io/BulkData'
   import { saveFile } from '@/io/Data'
   import { isFullBackup, processFullBackup, downloadFullBackup } from '@/io/FullImporter'
@@ -389,13 +390,24 @@
     { label: t('nav.settings.opendyslexicExperimental'), value: 'opendyslexic' },
   ]
 
+  const THEME_CATEGORY_KEYS: Record<string, string> = {
+    'Accessible Theme': 'accessible',
+    'Community Theme': 'community',
+  }
+
   const themes = Object.keys(allThemes)
-    .map(x => ({
-      id: (allThemes as any)[x].id,
-      name: (allThemes as any)[x].name,
-      value: x,
-      category: (allThemes as any)[x].category || '',
-    }))
+    .map(x => {
+      const { id, name, category = '' } = (allThemes as any)[x]
+      const nameKey = `nav.settingsPage.themeNames.${id}`
+      const categoryKey = `nav.settingsPage.themeCategories.${THEME_CATEGORY_KEYS[category]}`
+      return {
+        id,
+        name: te(nameKey) ? t(nameKey) : name,
+        value: x,
+        category,
+        categoryLabel: category && te(categoryKey) ? t(categoryKey) : category,
+      }
+    })
     .sort((a, b) => a.category.localeCompare(b.category))
 
   const fileValue = ref<any>(null)

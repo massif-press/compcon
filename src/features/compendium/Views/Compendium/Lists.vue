@@ -27,6 +27,9 @@
   import { computed } from 'vue'
   import { CompendiumStore } from '@/stores'
   import { useDisplay } from 'vuetify'
+  import { useI18n } from 'vue-i18n'
+
+  const i18n = useI18n()
 
   const { smAndDown: mobile, xs: portrait } = useDisplay()
 
@@ -36,7 +39,7 @@
     for (const t in lists) {
       if (Object.hasOwn(lists, t) && lists[t].length > 0)
         out.push({
-          name: t === 'quirks' ? 'Clone Quirks' : t.replace(/_/g, ' '),
+          name: t === 'quirks' ? i18n.t('pm.cloneBlock.cloneQuirks') : t.replace(/_/g, ' '),
           data: lists[t],
           type: typeof lists[t][0],
         })

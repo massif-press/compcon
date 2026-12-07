@@ -1,4 +1,6 @@
 import { defineStore } from 'pinia'
+import { localize } from '@/i18n/localize'
+import { listPrefix } from '@/i18n/contentKeys'
 import * as _ from 'lodash-es'
 import License from '@/classes/pilot/components/license/License'
 import { CoreBonus } from '@/classes/pilot/components/corebonus/CoreBonus'
@@ -151,7 +153,11 @@ export const CompendiumStore = defineStore('compendium', {
     },
 
     Lists(): Record<string, any[]> {
-      const lists = { ...lancerData.lists }
+      const lists: Record<string, any[]> = _.mapValues(lancerData.lists, (items: any[], name) =>
+        items.map((v, i) =>
+          typeof v === 'string' ? localize(listPrefix(name), `item_${i}`, v) : v
+        )
+      )
       this._packs
         .filter(pack => pack.Active)
         .forEach(pack => {

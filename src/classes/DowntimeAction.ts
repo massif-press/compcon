@@ -59,7 +59,7 @@ class DowntimeAction implements ILcpTracked {
     return {
       detail: localizeNested(this._table, 'detail', this._table.detail),
       die: this._table.die,
-      results: this._table.results,
+      results: this._table.results.map(r => ({ ...r, text: localizeNested(r, 'text', r.text) })),
     }
   }
 

@@ -444,6 +444,23 @@
       "enhancedReportingNotNecessary": "not necessary",
       "enhancedReportingStatus": "Enhanced error reporting {status}",
       "communityThemesBy": "Community themes by {vialra} {asger} {thecrystalwoods} and {suji}",
+      "themeNames": {
+        "galsim": "FORECAST/GALSIM",
+        "gms": "GMS Light",
+        "gms_dark": "GMS Dark",
+        "ha": "Harrison Armory Ras Shamra",
+        "hc_dark": "High Contrast Dark",
+        "horizon": "HORIZON Operative",
+        "horus": "HORUS Terminal",
+        "ipsn": "IPS-N Carina",
+        "lc_solarized": "Low Contrast Solarized",
+        "msmc": "MSMC Solarized",
+        "ssc": "SSC Constellar Congress"
+      },
+      "themeCategories": {
+        "accessible": "Accessible Theme",
+        "community": "Community Theme"
+      },
       "importStrategy": "Import Strategy",
       "createBackup": "Create Data Backup",
       "createBackupTooltip": "@:{'common.appName'} relies on your browser's secure storage to save and load its data. Generally, this data is safe from deletion, but certain browser settings and utilities can sometimes clear this data, resulting in the loss of your @:{'common.appName'} data. It's good practice to back up your data from time to time.",

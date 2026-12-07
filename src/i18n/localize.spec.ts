@@ -58,3 +58,46 @@ describe('enumLabel', () => {
     expect(label).toBeTruthy()
   })
 })
+
+describe('downtime action tables', () => {
+  it('translates each result row through its stamped key', async () => {
+    const { stampContentKeys } = await import('./contentKeys')
+    const { DowntimeAction } = await import('@/classes/DowntimeAction')
+    const data = {
+      downtime_actions: [
+        {
+          id: 'dt_test',
+          name: 'Test Action',
+          terse: '',
+          detail: '',
+          table: {
+            detail: 'Roll',
+            die: 'd20',
+            results: [
+              { min: 1, max: 9, text: 'Low' },
+              { min: 10, max: 20, text: 'High' },
+            ],
+          },
+        },
+      ],
+    }
+    stampContentKeys(data)
+    LocalizationStore().catalog = { 'dt_test.table.row_1_9.text': 'Bajo' }
+
+    const rows = new DowntimeAction(data.downtime_actions[0] as any).Table!.results
+    expect(rows.map(r => r.text)).toEqual(['Bajo', 'High'])
+    expect(data.downtime_actions[0].table.results[0].text).toBe('Low')
+  })
+})
+
+describe('compendium lists', () => {
+  it('translates list entries by index and falls back to English', async () => {
+    const { CompendiumStore } = await import('@/features/compendium/store')
+    const english = CompendiumStore().Lists.quirks
+    LocalizationStore().catalog = { 'list_quirks.item_0': 'Peculiaridad de prueba' }
+
+    const quirks = CompendiumStore().Lists.quirks
+    expect(quirks[0]).toBe('Peculiaridad de prueba')
+    expect(quirks[1]).toBe(english[1])
+  })
+})
