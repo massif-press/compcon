@@ -23,14 +23,14 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      - name: Locales check
+        run: yarn locales check
+
       - name: Tests + coverage
         run: yarn test:coverage
 
       - name: Build
         run: yarn build-nocheck
-
-      - name: Locales check
-        run: yarn locales check
 
       - name: Rules table up to date
         run: yarn rules:check
