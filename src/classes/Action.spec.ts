@@ -102,3 +102,10 @@ describe('Action.normalizeData', () => {
     expect(a.SynergyLocations).toEqual(['weapon'])
   })
 })
+
+describe('Action save', () => {
+  it('reads an action-level save', () => {
+    const a = new Action({ id: 'test_action', name: 'Test Action', save: 'eng' } as IActionData)
+    expect(a.Save?.Stat).toBe('eng')
+  })
+})

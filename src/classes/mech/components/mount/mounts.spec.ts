@@ -5,6 +5,8 @@ import WeaponSlot from './WeaponSlot'
 import EquippableMount from './EquippableMount'
 import IntegratedMount from './IntegratedMount'
 import { MechLoadout } from '../loadout/MechLoadout'
+import { MountType, WeaponSize } from '@/classes/enums'
+import type { CoreBonus } from '@/classes/pilot/components/corebonus/CoreBonus'
 import { WeaponMod } from '../equipment/WeaponMod'
 import type { Mech } from '@/classes/mech/Mech'
 import type { MechWeapon } from '../equipment/MechWeapon'
@@ -118,6 +120,24 @@ describe('EquippableMount', () => {
 
     expect(back.Type).toBe(mount.Type)
     expect(back.Weapons.map(w => w.ID)).toEqual(mount.Weapons.map(w => w.ID))
+  })
+
+  it('keeps a retrofitted Flex mount at two slots after a reload', () => {
+    const mount = new EquippableMount(MountType.Flex, loadout())
+    mount.AddCoreBonus(
+      CompendiumStore().referenceByID('CoreBonuses', 'cb_mount_retrofitting') as CoreBonus
+    )
+    const aux = CompendiumStore().MechWeapons.find(w => !w.IsHidden && w.Size === WeaponSize.Aux)!
+    mount.Slots[0].EquipWeapon(CompendiumStore().instantiate('MechWeapons', aux.ID) as MechWeapon, false)
+    expect(mount.Slots).toHaveLength(2)
+
+    const back = EquippableMount.Deserialize(
+      JSON.parse(JSON.stringify(EquippableMount.Serialize(mount))),
+      loadout()
+    )
+
+    expect(back.Slots).toHaveLength(2)
+    expect(back.Name).toBe('Retrofitted Mount')
   })
 })
 

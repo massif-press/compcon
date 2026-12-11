@@ -34,7 +34,7 @@
       class="mr-2"
       style="width: 30px; height: 30px"
     />
-    <span class="heading h3">{{ group.Name }}</span>
+    <span class="heading h3">{{ noGroup ? $t('pm.roster.noGroup') : group.Name }}</span>
     <v-btn
       v-if="mobile"
       :icon="edit ? 'mdi-pencil-off' : 'mdi-pencil'"
@@ -347,7 +347,7 @@
             </template>
             <template #subtitle>
               <div
-                class="text-cc-overline"
+                class="text-cc-overline mt-1"
                 style="font-size: max(8px, calc(8px + 0.2vw)) !important"
               >
                 <span v-if="group.ID === 'no_group'">{{ $t('pm.roster.addANewPilotToThe') }}</span>

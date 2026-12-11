@@ -240,9 +240,8 @@
           <div v-html-safe="t.Talent.Ranks[n - 1].Description" />
         </div>
         <v-avatar
-          style="position: absolute; bottom: 1px; right: 1px"
           variant="outlined"
-          class="bg-white"
+          class="bg-white mt-auto align-self-end mr-n1 mb-n1"
         >
           <talent-emblem
             :talent="t.Talent"
@@ -276,9 +275,8 @@
           </div>
         </div>
         <v-avatar
-          style="position: absolute; bottom: 1px; right: 1px"
           variant="outlined"
-          class="bg-white"
+          class="bg-white mt-auto align-self-end mr-n1 mb-n1"
         >
           <v-icon
             icon="cc:corebonus"

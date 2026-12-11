@@ -23,6 +23,7 @@ import {
   IEffectResistData,
 } from './components/feature/active_effects/effect_subtype/EffectResist'
 import { EffectStatus } from './components/feature/active_effects/effect_subtype/EffectStatus'
+import { EffectSave } from './components/feature/active_effects/effect_subtype/EffectSave'
 import { BonusDamage, IBonusDamageData } from './components/feature/active_effects/BonusDamage'
 import { Frequency, ActivePeriod } from './Frequency'
 import logger from '@/user/logger'
@@ -56,6 +57,7 @@ interface IActionData {
   add_other?: IEffectOtherData[]
   bonus_damage?: IBonusDamageData
   attack?: 'melee' | 'ranged' | 'tech'
+  save?: string | { stat: string; aoe: boolean }
   hidden?: boolean
   sub_actions?: IActionData[]
 }
@@ -92,6 +94,7 @@ class Action {
   public readonly AddOther: EffectOther[] = []
   public readonly BonusDamage?: BonusDamage
   public readonly Attack?: 'melee' | 'ranged' | 'tech'
+  public readonly Save?: EffectSave
   public readonly Hidden: boolean = false
   public readonly SubActions: Action[] = []
   public Deployable: IDeployableData | undefined
@@ -170,6 +173,7 @@ class Action {
     if (data.remove_special) this.RemoveSpecial = data.remove_special
     this.AddResist = data.add_resist ? data.add_resist.map(x => new EffectResist(x)) : []
     this.AddOther = data.add_other ? data.add_other.map(x => new EffectOther(x)) : []
+    if (data.save) this.Save = new EffectSave(data.save)
     if (data.bonus_damage) this.BonusDamage = new BonusDamage(data.bonus_damage, this.Name)
 
     this._ignore_used = data.ignore_used || false

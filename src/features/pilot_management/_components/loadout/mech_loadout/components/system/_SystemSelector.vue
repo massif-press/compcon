@@ -135,7 +135,7 @@
       )
 
     if (!showOverSP.value) i = i.filter(x => x.SP <= freeSP.value)
-    if (isAICapacityFull()) i = i.filter(x => !x.IsAI)
+    if (isAICapacityFull(props.equipped ?? props.swapSystem)) i = i.filter(x => !x.IsAI)
 
     i = uniqBy(i, 'ID')
 

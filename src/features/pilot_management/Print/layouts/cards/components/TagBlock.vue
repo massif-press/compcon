@@ -1,7 +1,7 @@
 <template>
   <div
     class="pb-1"
-    :style="block ? '' : 'position: absolute; bottom: 0; left: 4px; right: 4px'"
+    :class="!block && 'mt-auto'"
   >
     <v-divider />
     <v-chip

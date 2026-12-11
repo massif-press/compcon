@@ -109,7 +109,7 @@ describe('useFolderManagement', () => {
 })
 
 describe('drag scrolling', () => {
-  it('listens while dragging and stops afterwards', () => {
+  it('listens while dragging and stops afterward', () => {
     vi.useFakeTimers()
     const add = vi.spyOn(document, 'addEventListener')
     const remove = vi.spyOn(document, 'removeEventListener')
@@ -176,5 +176,21 @@ describe('external item bonuses', () => {
 
     expect(externalItemBonuses(mech, weapon)).toEqual([])
     expect(externalPilotItemBonuses(pilot, weapon)).toEqual([])
+  })
+
+  it('shows no_mods only on the integrated weapon mount', () => {
+    const pilot = makePilot({ level: 3 })
+    const mech = makeMech(pilot, 'mf_raleigh')
+    pilot.CoreBonusController.AddCoreBonus(
+      CompendiumStore().CoreBonuses.find(cb => cb.ID === 'cb_integrated_weapon')!
+    )
+    const loadout = mech.MechLoadoutController.ActiveLoadout
+    const frameWeapon = loadout.IntegratedMounts[0].Weapons[0]
+    const cbWeapon = CompendiumStore().MechWeapons.find(w => w.ID === 'mw_pistol')!
+    loadout.IntegratedWeaponMount.Slots[0].EquipWeapon(cbWeapon, false)
+    const noMods = (item: any) => externalItemBonuses(mech, item).some(b => b.ID === 'no_mods')
+
+    expect(noMods(loadout.IntegratedWeaponMount.Weapons[0])).toBe(true)
+    expect(noMods(frameWeapon)).toBe(false)
   })
 })

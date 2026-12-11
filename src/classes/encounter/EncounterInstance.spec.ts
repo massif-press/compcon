@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { isReactive } from 'vue'
 import { Encounter } from './Encounter'
 import { EncounterInstance, applyPlayMode } from './EncounterInstance'
 import { Placeholder } from './Placeholder'
@@ -27,6 +28,39 @@ let pilot: Pilot
 
 beforeEach(() => {
   pilot = withPilot('test')
+})
+
+describe('EncounterInstance notes', () => {
+  it('keeps clock and note edits made during the encounter', async () => {
+    const encounter = makeEncounter()
+    encounter.NarrativeController.AddClock({ title: 'Test Clock', segments: 4 })
+    const instance = new EncounterInstance(undefined, encounter, [pilot])
+
+    expect(isReactive(instance.Encounter.NarrativeController.Clocks[0])).toBe(true)
+
+    instance.Encounter.NarrativeController.Clocks[0].Increment()
+    instance.Encounter.NarrativeController.AddClock({ title: 'Test Clock 2' })
+    instance.Encounter.Note = 'Test Note'
+    await instance.SaveEncounterNotes()
+
+    const reloaded = EncounterInstance.Deserialize(
+      JSON.parse(JSON.stringify(EncounterInstance.Serialize(instance)))
+    )
+    const clocks = reloaded.Encounter.NarrativeController.Clocks
+    expect(clocks.map(c => c.Title)).toEqual(['Test Clock', 'Test Clock 2'])
+    expect(clocks[0].Progress).toBe(1)
+    expect(reloaded.Encounter.Note).toBe('Test Note')
+  })
+
+  it('never writes its encounter copy over the library encounter', () => {
+    const instance = new EncounterInstance(undefined, makeEncounter(), [pilot])
+    const write = vi.spyOn(instance.Encounter.SaveController as any, 'write')
+
+    instance.Encounter.NarrativeController.AddClock()
+    instance.Encounter.Note = 'Test Note'
+
+    expect(write).not.toHaveBeenCalled()
+  })
 })
 
 describe('EncounterInstance construction', () => {

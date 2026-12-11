@@ -6,6 +6,7 @@ import { EffectStatus } from '../effect_subtype/EffectStatus'
 class StatusEvent {
   public Status: Status
   public Duration?: string
+  public Skip = false
 
   constructor(es: EffectStatus) {
     this.Status = es.Status

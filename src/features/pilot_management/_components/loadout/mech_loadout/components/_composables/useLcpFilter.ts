@@ -52,9 +52,9 @@ export function useLcpFilter(mech: Ref<Mech>) {
     return false
   }
 
-  function isAICapacityFull(): boolean {
+  function isAICapacityFull(replacing?: { IsAI?: boolean } | null): boolean {
     return (
-      mech.value.MechLoadoutController.ActiveLoadout.AICount >=
+      mech.value.MechLoadoutController.ActiveLoadout.AICount - (replacing?.IsAI ? 1 : 0) >=
       1 + Bonus.get(BonusId.AI_CAP, mech.value)
     )
   }

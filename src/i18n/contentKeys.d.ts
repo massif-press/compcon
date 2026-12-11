@@ -9,6 +9,10 @@ export function nestedEntries(
 
 export function glossaryId(name: unknown): string
 
+export function listPrefix(list: string): string
+
+export function listEntries(lists: unknown): Array<[string, string]>
+
 export function normalizeMarkup(str: unknown): string
 
 export function markupFault(str: unknown): string | null

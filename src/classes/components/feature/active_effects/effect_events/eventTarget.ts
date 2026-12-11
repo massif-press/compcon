@@ -9,7 +9,7 @@ import { OtherEvent } from './otherEvent'
 import { SpecialEvent } from './specialEvent'
 import { ResistEvent } from './resistEvent'
 import { EffectSpecial } from '../effect_subtype/EffectSpecial'
-import { CoverType } from '@/classes/components/combat/CombatController'
+import { CombatController, CoverType } from '@/classes/components/combat/CombatController'
 import {
   hitResultFor,
   canCrit,
@@ -174,7 +174,7 @@ class ActiveEventTarget {
   }
 
   public ApplyStatus(statusEvent: StatusEvent) {
-    if (!this.Combatant) return
+    if (!this.Combatant || statusEvent.Skip || this.Avoided) return
     const initiator = this.Event.Initiator?.actor?.CombatController
     const selfInflicted =
       !!initiator && initiator.RootActor?.ID === this.Combatant.actor.CombatController.RootActor?.ID
@@ -183,8 +183,13 @@ class ActiveEventTarget {
     })
   }
 
+  public get Avoided(): boolean {
+    if (this.Event.Attack && this.HitResult === 'miss') return true
+    return !!this.Event.Save && this.SaveResult === 'success'
+  }
+
   public ApplyOther(otherEvent: OtherEvent) {
-    if (!this.Combatant) return
+    if (!this.Combatant || this.Avoided) return
     switch (otherEvent.Type) {
       case 'cover':
         this.Combatant.actor.CombatController.Cover = otherEvent.Value as CoverType
@@ -200,7 +205,7 @@ class ActiveEventTarget {
   }
 
   public ApplySpecial(specialEvent: SpecialEvent) {
-    if (!this.Combatant) return
+    if (!this.Combatant || this.Avoided) return
     this.Combatant.actor.CombatController.ActiveActor.CombatController.SetCustomStatus(
       new EffectSpecial({
         attribute: specialEvent.Attribute,
@@ -212,8 +217,12 @@ class ActiveEventTarget {
   }
 
   public ApplyResist(resistEvent: ResistEvent) {
-    if (!this.Combatant) return
-    this.Combatant.actor.CombatController.SetResistance(resistEvent.ResistType, resistEvent.Resist)
+    if (!this.Combatant || this.Avoided) return
+    const types =
+      resistEvent.Resist === 'all' ? CombatController.BRACE_RESIST : [resistEvent.Resist]
+    types.forEach(type =>
+      this.Combatant!.actor.CombatController.SetResistance(type, resistEvent.ResistType)
+    )
   }
 
   public RemoveSpecialStatus(special: string) {

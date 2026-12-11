@@ -68,11 +68,12 @@ describe('storage getters', () => {
   })
 
   it('raises the limit for patron tiers', () => {
-    const base = store().MaxCloudStorage
+    const mb = 1024 * 1024
+    expect(store().MaxCloudStorage).toBe(250 * mb)
     UserMetadataStore().UserMetadata.PatreonData = {
       profile: { tierData: { title: 'Cosmopolitan' } },
     } as any
-    expect(store().MaxCloudStorage).toBe(base * 50)
+    expect(store().MaxCloudStorage).toBe(5000 * mb)
   })
 
   it('lifts the publish limit on localhost', () => {

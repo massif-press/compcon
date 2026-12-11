@@ -357,12 +357,15 @@ class Mech implements IPortraitContainer, IFeatureController, ICombatant {
 
   public get AppliedBonuses(): CoreBonus[] {
     return _.flatten(
-      this.MechLoadoutController.ActiveLoadout.AllEquippableMounts(true, true).map(x => x.Bonuses)
+      this.MechLoadoutController.ActiveLoadout.AllEquippableMounts(true, true, true).map(
+        x => x.Bonuses
+      )
     )
   }
 
   public get AvailableBonuses(): CoreBonus[] {
-    return this.PilotBonuses.filter(x => !this.AppliedBonuses.includes(x))
+    const applied = this.AppliedBonuses.map(x => x.ID)
+    return this.PilotBonuses.filter(x => !applied.includes(x.ID))
   }
 
   public HasCompatibleMods(): boolean {

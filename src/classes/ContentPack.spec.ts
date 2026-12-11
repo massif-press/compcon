@@ -91,6 +91,23 @@ describe('ContentPack contents', () => {
     expect(p.NpcClasses).toEqual([])
   })
 
+  it('lists downtime actions from either file', async () => {
+    const action = (id: string, activation?: string) => ({
+      id,
+      name: id,
+      activation,
+      terse: '',
+      detail: '',
+    })
+    const p = await pack({
+      'downtime_actions.json': [action('tp_test_1')],
+      'actions.json': [action('tp_test_2', 'Downtime'), action('tp_test_3', 'Quick')],
+    })
+
+    expect(p.DowntimeActions.map(a => a.ID)).toEqual(['tp_test_1', 'tp_test_2'])
+    expect(p.GetIndexItems().filter((x: any) => x.ID === 'tp_test_2')).toHaveLength(1)
+  })
+
   it('indexes its items for search', async () => {
     const p = await pack({ 'frames.json': [frameData()] })
     expect(p.GetIndexItems().length).toBeGreaterThan(0)

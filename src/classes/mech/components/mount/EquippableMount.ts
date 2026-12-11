@@ -43,6 +43,7 @@ class EquippableMount extends Mount {
     this._bonuses.push(cb)
     if (cb.ID === 'cb_mount_retrofitting') {
       this._name_override = 'Retrofitted Mount'
+      this.extra = []
       this.slots = [
         new WeaponSlot(FittingSize.Main, this),
         new WeaponSlot(FittingSize.Auxiliary, this),
@@ -94,6 +95,11 @@ class EquippableMount extends Mount {
       return new CoreBonus(x as ICoreBonusData)
     })
     m.lock = mountData.lock
+    // retrofit state isn't serialized directly; rebuild it so a Flex mount doesn't regain its extra Aux slot
+    if (m._bonuses.some(x => x.ID === 'cb_mount_retrofitting')) {
+      m._name_override = 'Retrofitted Mount'
+      m.extra = []
+    }
     return m
   }
 }

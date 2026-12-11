@@ -101,3 +101,18 @@ describe('Mech.Clone', () => {
     expect(clone.Frame.ID).toBe(mech.Frame.ID)
   })
 })
+
+describe('Mech mount core bonuses', () => {
+  it('counts a bonus on the superheavy mount as applied', () => {
+    const p = makePilot({ level: 6 })
+    const m = makeMech(p, 'mf_tortuga')
+    const cb = CompendiumStore().CoreBonuses.find(x => x.ID === 'cb_overpower_caliber')!
+    p.CoreBonusController.AddCoreBonus(cb)
+
+    expect(m.AvailableBonuses.map(x => x.ID)).toEqual(['cb_overpower_caliber'])
+
+    m.MechLoadoutController.ActiveLoadout.SuperheavyMount.AddCoreBonus(cb)
+
+    expect(m.AvailableBonuses).toEqual([])
+  })
+})

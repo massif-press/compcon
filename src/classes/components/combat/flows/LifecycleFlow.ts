@@ -11,6 +11,7 @@ import { expiredIn } from '../Duration'
 import { statusRef } from '../log/refs'
 import type { CombatController } from '../CombatController'
 import { combatLogHooks } from './logHooks'
+import { ItemType } from '@/classes/enums'
 
 export interface IEndTurnState {
   cc: CombatController
@@ -155,8 +156,11 @@ const refillActivations = step<IEndRoundState>('refill-activations', s => {
   clearEquipmentUses(s.cc)
 })
 
+const WEAPON_TYPES: string[] = [ItemType.MechWeapon, ItemType.PilotWeapon, ItemType.NpcWeapon]
+
 function clearEquipmentUses(cc: CombatController): void {
   for (const item of cc.AllEquipment) {
+    if (!WEAPON_TYPES.includes(item?.ItemType)) continue
     const limited = item?.IsLimited ?? item?.Tags?.some((t: any) => t.IsLimited)
     if (item?.Used && !item.IsLoading && !item.Recharge && !limited) item.Used = false
   }

@@ -157,7 +157,8 @@ class Statblock {
         output += ` ${TR('stats.armor')}:${mech.Armor}\n`
         output += `  ${TR('stats.stress')}:${mech.MaxStress}`
         output += ` ${TR('enums.damageType.heat')}:${mech.HeatCapacity}`
-        output += ` ${TR('print.statblock.repair')}:${mech.RepairCapacity}\n`
+        output += ` ${TR('print.statblock.repair')}:${mech.RepairCapacity}`
+        output += ` ${TR('stats.sp')}:${mech.CurrentSP}/${mech.MaxSP}\n`
         output += `  ${TR('pm.print.attackBonusShort')}:${mech.AttackBonus} ${TR('pm.print.techAtk')}:${mech.TechAttack} ${TR('pm.print.limitedBonusShort')}:${mech.LimitedBonus}\n`
         output += `  ${TR('print.statblock.speedShort')}:${mech.Speed} ${TR('print.statblock.evasionShort')}:${mech.Evasion} ${TR('print.statblock.edefShort')}:${mech.EDefense} ${TR('print.statblock.sensorsShort')}:${mech.SensorRange} ${TR('print.statblock.save')}:${mech.SaveTarget}\n`
 
@@ -234,7 +235,7 @@ ${hdr('common.statsLabel')}
     pilot.MechSkillsController.MechSkills.Eng
   }
   ${TR('stats.structure')}:${mech.MaxStructure} ${TR('stats.hp')}:${mech.MaxHP} ${TR('stats.armor')}:${mech.Armor}
-  ${TR('stats.stress')}:${mech.MaxStress} ${TR('stats.heatCap')}:${mech.HeatCapacity} ${TR('print.statblock.repair')}:${mech.RepairCapacity}
+  ${TR('stats.stress')}:${mech.MaxStress} ${TR('stats.heatCap')}:${mech.HeatCapacity} ${TR('print.statblock.repair')}:${mech.RepairCapacity} ${TR('stats.sp')}:${mech.CurrentSP}/${mech.MaxSP}
   ${TR('pm.print.techAtk')}:${mech.TechAttack > 0 ? `+${mech.TechAttack}` : mech.TechAttack} ${TR('print.statblock.limited')}:+${
     mech.LimitedBonus
   }

@@ -381,11 +381,12 @@ class CloudSyncOrchestrator {
 
   public static ImageMetadata(filename: string, fileExt: string, size: number): any {
     const cleanedFilename = filename.replace(/[^a-zA-Z0-9]/g, '')
+    const key = `${cleanedFilename}_${Date.now().toString(36)}.${fileExt}`
     return {
       user_id: UserStore().Cognito.userId,
-      sortkey: `image_${cleanedFilename}.${fileExt}`,
+      sortkey: `image_${key}`,
       name: cleanedFilename,
-      uri: `${UserStore().Cognito.userId}/images/${cleanedFilename}.${fileExt}`,
+      uri: `${UserStore().Cognito.userId}/images/${key}`,
       size: size,
     }
   }

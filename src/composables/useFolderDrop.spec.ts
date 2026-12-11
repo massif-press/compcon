@@ -141,7 +141,7 @@ describe('highlighting a folder as a drop target', () => {
     expect(drop.dropActive.value).toBe(false)
   })
 
-  it('goes dark when the drag is cancelled without ever leaving the folder', () => {
+  it('goes dark when the drag is canceled without ever leaving the folder', () => {
     const drop = folderDrop('TEST FOLDER', [item('TEST_X', 'TEST OTHER FOLDER')])
     rowFor('TEST_X', 'sortable-chosen')
     drop.onItemDragEnter()

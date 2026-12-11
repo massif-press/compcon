@@ -192,7 +192,13 @@
 
   async function stageImport(file) {
     if (!file) return
-    const pilotData = await ImportData<PilotData>(file.target.files[0])
+    const raw = await ImportData<any>(file.target.files[0])
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
+    if (Array.isArray(parsed?.pilotData)) {
+      await importGroupPilots(parsed.pilotData)
+      return
+    }
+    const pilotData = parsed as PilotData
 
     if (!pilotData.brews) pilotData.brews = []
 
@@ -228,49 +234,66 @@
     stagedData.value = pilotData
   }
 
+  async function importOne(data: unknown): Promise<void> {
+    const result = await preprocessPilotImport(data)
+
+    if (result.action === 'backup') {
+      notify({
+        title: t('notify.gm.v2BackupTitle'),
+        text: t('pm.import.v2BackupText', { callsign: (data as any).callsign }),
+        icon: 'mdi-information-box-outline',
+        color: 'info',
+      })
+      return
+    }
+
+    const importPilot = new Pilot(result.transformed as unknown as PilotData)
+    importPilot.RenewID()
+
+    if (props.skipRosterSave) {
+      emit('import-complete', importPilot)
+      return
+    }
+    await PilotStore().AddPilot(importPilot, props.groupId ?? undefined)
+    notify({
+      title: t('pm.import.importSuccessTitle'),
+      text: t('pm.import.importSuccessText', {
+        name: importPilot.Name,
+        callsign: importPilot.Callsign,
+      }),
+      icon: 'cc:pilot',
+    })
+  }
+
+  function notifyImportError(error: unknown) {
+    logger.error(`Pilot import error: ${error}`, error)
+    notify({
+      title: t('notify.gm.importErrorTitle'),
+      text: t('pm.import.importPilotErrorText', { error: String(error) }),
+      icon: 'cc:pilot',
+      color: 'error',
+    })
+  }
+
+  async function importGroupPilots(pilots: unknown[]) {
+    for (const pilot of pilots) {
+      try {
+        await importOne(pilot)
+      } catch (error) {
+        notifyImportError(error)
+      }
+    }
+    reset()
+    emit('done')
+  }
+
   async function importFile() {
     try {
-      const result = await preprocessPilotImport(stagedData.value)
-
-      if (result.action === 'backup') {
-        notify({
-          title: t('notify.gm.v2BackupTitle'),
-          text: t('pm.import.v2BackupText', { callsign: (stagedData.value as any).callsign }),
-          icon: 'mdi-information-box-outline',
-          color: 'info',
-        })
-        reset()
-        emit('done')
-        return
-      }
-
-      const importPilot = new Pilot(result.transformed as unknown as PilotData)
-      importPilot.RenewID()
-
-      if (!props.skipRosterSave) {
-        await PilotStore().AddPilot(importPilot, props.groupId ?? undefined)
-        reset()
-        notify({
-          title: t('pm.import.importSuccessTitle'),
-          text: t('pm.import.importSuccessText', {
-            name: importPilot.Name,
-            callsign: importPilot.Callsign,
-          }),
-          icon: 'cc:pilot',
-        })
-        emit('done')
-      } else {
-        emit('import-complete', importPilot)
-        emit('done')
-      }
+      await importOne(stagedData.value)
+      reset()
+      emit('done')
     } catch (error) {
-      logger.error(`Pilot import error: ${error}`, error)
-      notify({
-        title: t('notify.gm.importErrorTitle'),
-        text: t('pm.import.importPilotErrorText', { error: String(error) }),
-        icon: 'cc:pilot',
-        color: 'error',
-      })
+      notifyImportError(error)
     }
   }
 

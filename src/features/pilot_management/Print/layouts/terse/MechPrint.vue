@@ -743,6 +743,7 @@
           <v-col
             v-for="t in mech.Frame.Traits"
             :key="t.Name"
+            :cols="traitCols(t)"
           >
             <fieldset>
               <legend class="heading ml-1 px-2">{{ t.Name }}</legend>
@@ -777,7 +778,7 @@
           <legend class="heading h4 ml-1 px-2">
             {{ mech.Frame.CoreSystem.Name }}
           </legend>
-          <div v-if="mech.Frame.CoreSystem.PassiveEffect">
+          <div v-if="mech.Frame.CoreSystem.HasPassive">
             <span class="heading ml-4">
               {{
                 mech.Frame.CoreSystem.PassiveName
@@ -786,6 +787,7 @@
               }}
             </span>
             <p
+              v-if="mech.Frame.CoreSystem.PassiveEffect"
               v-html-safe="mech.Frame.CoreSystem.PassiveEffect"
               class="caption ml-6 mb-1"
             />
@@ -795,7 +797,7 @@
               :actions="mech.Frame.CoreSystem.PassiveActions"
             />
           </div>
-          <template v-if="mech.Frame.CoreSystem.ActiveEffect">
+          <template v-if="mech.Frame.CoreSystem.HasActive">
             <div class="heading ml-4">
               {{
                 mech.Frame.CoreSystem.ActiveName
@@ -804,6 +806,7 @@
               }}
             </div>
             <p
+              v-if="mech.Frame.CoreSystem.ActiveEffect"
               v-html-safe="mech.Frame.CoreSystem.ActiveEffect"
               class="caption ml-6 mb-1"
             />
@@ -1105,6 +1108,7 @@
   import type { Mech } from '@/classes/mech/Mech'
   import { computed } from 'vue'
   import PrintAction from '../../components/PrintAction.vue'
+  import { traitCols } from '../../traitCols'
   import PrintDeployable from '../../components/PrintDeployable.vue'
   import blankLine from '@/ui/components/print/BlankLine.vue'
   import notes from '@/ui/components/print/BlankNotes.vue'

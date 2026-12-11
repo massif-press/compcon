@@ -333,9 +333,9 @@ describe('ImageMetadata', () => {
   it('builds an image record under the user prefix', () => {
     expect(Orchestrator.ImageMetadata('test image!', 'png', 10)).toEqual({
       user_id: 'user-1',
-      sortkey: 'image_testimage.png',
+      sortkey: expect.stringMatching(/^image_testimage_[a-z0-9]+\.png$/),
       name: 'testimage',
-      uri: 'user-1/images/testimage.png',
+      uri: expect.stringMatching(/^user-1\/images\/testimage_[a-z0-9]+\.png$/),
       size: 10,
     })
   })

@@ -9,6 +9,7 @@ import {
   nestedEntries,
   tableRowEntries,
   glossaryId,
+  listEntries,
   ALLOWLIST,
   normalizeMarkup,
   markupFault,
@@ -73,6 +74,12 @@ export function buildContent() {
   catalogs.glossary = {
     items: glossary.length,
     catalog: Object.fromEntries(Object.entries(gcat).sort(([a], [b]) => a.localeCompare(b))),
+  }
+
+  const lcat = Object.fromEntries(listEntries(data.lists).map(([k, v]) => [k, normalizeMarkup(v)]))
+  catalogs.lists = {
+    items: Object.keys(lcat).length,
+    catalog: Object.fromEntries(Object.entries(lcat).sort(([a], [b]) => a.localeCompare(b))),
   }
 
   return { version, catalogs }

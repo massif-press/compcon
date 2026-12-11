@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { Bonus } from './Bonus'
 import { IFeatureController } from '../IFeatureController'
 import { StatController } from '../../combat/stats/StatController'
@@ -163,15 +164,17 @@ class BonusController {
     const deployables: any[] = item.Deployables ?? []
     const hasDrones = deployables.some((d: any) => d.Type?.toLowerCase() === 'drone')
     const hasDeployables = deployables.some((d: any) => d.Type?.toLowerCase() !== 'drone')
-    const isIntegrated = item.IsIntegrated
+    const inIntegratedWeaponMount =
+      !!actor.MechLoadoutController?.ActiveLoadout?.IntegratedWeaponMount?.Weapons?.some(
+        (w: any) => toRaw(w) === toRaw(item)
+      )
 
     return actor.FeatureController.Bonuses.filter((b: any) => {
       if (itemBonuses.has(b)) return false
       if (!BonusController.ITEM_BONUS_IDS.has(b.ID)) return false
       if (b.ID.startsWith('drone_') && !hasDrones) return false
       if (b.ID.startsWith('deployable_') && !hasDeployables) return false
-      if (b.ID === 'no_mods' && isIntegrated) return true
-      else if (b.ID === 'no_mods' && !isIntegrated) return false
+      if (b.ID === 'no_mods') return inIntegratedWeaponMount
       if (b.WeaponTypes.length || b.WeaponSizes.length || b.DamageTypes.length) {
         if (!hasWeaponTypes || !item.Size) return false
         if (

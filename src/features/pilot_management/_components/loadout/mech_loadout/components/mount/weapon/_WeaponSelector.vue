@@ -182,7 +182,7 @@ const availableWeapons = computed((): MechWeapon[] => {
       !props.mech.MechLoadoutController.ActiveLoadout.UniqueWeapons.map(y => y.ID).includes(x.ID)
   )
 
-  if (isAICapacityFull()) i = i.filter(x => !x.IsAI)
+  if (isAICapacityFull(props.weaponSlot.Weapon)) i = i.filter(x => !x.IsAI)
 
   if (!showOverSP.value) i = i.filter(x => x.SP <= props.mech.FreeSP)
 

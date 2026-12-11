@@ -6,7 +6,7 @@ class ResistEvent {
 
   constructor(er: EffectResist) {
     this.ResistType = er.ResistType
-    this.Resist = er.Resist
+    this.Resist = er.Resist.toLowerCase()
   }
 
   public ToJSON() {

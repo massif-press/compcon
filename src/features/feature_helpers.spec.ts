@@ -5,6 +5,7 @@ import { useGroupSortable } from './pilot_management/Roster/components/useGroupS
 import PilotSheet from './pilot_management/store/PilotSheet'
 import { makePilot, makeMech } from '@/__tests__/factories'
 import { Frame } from '@/classes/mech/components/frame/Frame'
+import { CompendiumStore } from '@/features/compendium/store'
 import { computed, ref } from 'vue'
 
 describe('getLancerData', () => {
@@ -77,6 +78,19 @@ describe('useLcpFilter (mech loadout)', () => {
     const { filterByLcp } = useLcpFilter(ref(mech) as never)
 
     expect(filterByLcp([core, brewed])).toHaveLength(2)
+  })
+
+  it('does not count the AI being replaced toward AI capacity', () => {
+    const pilot = makePilot()
+    const mech = makeMech(pilot)
+    const ai = CompendiumStore().MechSystems.find(x => x.ID === 'ms_comp_con_class_assistant_unit')!
+    mech.MechLoadoutController.ActiveLoadout.AddSystem(ai)
+    const equipped = mech.MechLoadoutController.ActiveLoadout.Systems.find(x => x.IsAI)!
+
+    const { isAICapacityFull } = useLcpFilter(ref(mech) as never)
+
+    expect(isAICapacityFull()).toBe(true)
+    expect(isAICapacityFull(equipped)).toBe(false)
   })
 })
 
