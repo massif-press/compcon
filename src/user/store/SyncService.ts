@@ -3,7 +3,7 @@ import { UserMetadataStore } from './UserMetadataStore'
 
 let _syncTimerId: ReturnType<typeof setInterval> | null = null
 
-function _getPatreonTierValue(): number {
+export function getPatreonTierValue(): number {
   const title =
     UserMetadataStore().UserMetadata?.PatreonData?.profile?.tierData?.title?.toLowerCase() ?? ''
   const tiers = ['diasporan', 'cosmopolitan', 'lancer', 'nhp', 'monist']
@@ -27,7 +27,7 @@ export function setSyncTimer(frequencyStr: string, callback: () => Promise<void>
   const ms = minutes * 60 * 1000
 
   _syncTimerId = setInterval(async () => {
-    if (_getPatreonTierValue() < 1) {
+    if (getPatreonTierValue() < 1) {
       logger.info('SyncService: Patreon tier insufficient, clearing timer and resetting frequency')
       clearSyncTimer()
       const settings = UserMetadataStore().SyncSettings

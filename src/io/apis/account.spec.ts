@@ -184,6 +184,12 @@ describe('user endpoints', () => {
     await expect(getUploadPresigns(['u'])).rejects.toThrow('Forbidden')
   })
 
+  it('prefers POST policies over PUT URLs', async () => {
+    const post = { url: 'https://s3.test/', fields: {} }
+    fetchMock.mockResolvedValueOnce(json({ posts: { u: post }, presigns: { u: 'p' } }))
+    expect(await getUploadPresigns(['u'])).toEqual({ u: post })
+  })
+
   it('asks for changes since a time', async () => {
     fetchMock.mockResolvedValue(json({ items: [], serverTime: 5 }))
     expect(await getUserDataChanged('user-1', 100)).toEqual({ items: [], serverTime: 5 })
@@ -295,6 +301,25 @@ describe('uploadToS3', () => {
   it('wraps a network error', async () => {
     fetchMock.mockRejectedValue(new Error('TEST'))
     await expect(uploadToS3({}, 'https://s3.test/put')).rejects.toThrow('HTTP error')
+  })
+
+  it('posts a form with policy fields before the file', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+    const target = { url: 'https://s3.test/', fields: { key: 'TEST_KEY', Policy: 'TEST_POLICY' } }
+    expect(await uploadToS3('{"a":1}', target)).toBe(true)
+    const form = call().init.body as FormData
+    expect(call().url.href).toBe('https://s3.test/')
+    expect(call().init.method).toBe('POST')
+    const names: string[] = []
+    form.forEach((_, name) => names.push(name))
+    expect(names).toEqual(['key', 'Policy', 'file'])
+    expect(await (form.get('file') as Blob).text()).toBe('{"a":1}')
+  })
+
+  it('reports an expired POST policy', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 403 }))
+    const target = { url: 'https://s3.test/', fields: {} }
+    await expect(uploadToS3({}, target)).rejects.toBeInstanceOf(PresignExpiredError)
   })
 })
 

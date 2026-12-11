@@ -20,7 +20,6 @@ COMP/CON is the official digital companion for the [LANCER](https://massif-press
 
 - Node.js `>= 24`
 - Yarn `>= 4`
-- Git with commit signing configured (SSH or GPG - enforced by pre-commit hook)
 
 ### Install
 

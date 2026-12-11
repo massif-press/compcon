@@ -129,12 +129,19 @@ function invalidField(collection: string, x: any): string | undefined {
   return undefined
 }
 
+interface ContentPackCatalogSource {
+  sortkey: string
+  game_id: string | number
+  item_uri: string
+}
+
 interface IContentPack {
   id: string
   active: boolean
   manifest: IContentPackManifest
   data: IContentPackData
   missing_content?: boolean
+  catalog?: ContentPackCatalogSource
 }
 
 class ContentPack {
@@ -145,6 +152,7 @@ class ContentPack {
   private _active!: boolean
   private _missing!: boolean
   private _data!: IContentPackData
+  private _catalog?: ContentPackCatalogSource
 
   private _dependencies!: ContentPackDependency[]
 
@@ -171,6 +179,7 @@ class ContentPack {
     stampContentKeys(data) // tag nested (id-less) objects with their localization key prefix
 
     self._id = id
+    if (pack.catalog) self._catalog = pack.catalog
 
     const build = <D, T>(collection: string, items: D[] | undefined, make: (x: D) => T): T[] => {
       if (items === undefined || items === null) return []
@@ -476,6 +485,14 @@ class ContentPack {
     return this._missing
   }
 
+  public get Catalog(): ContentPackCatalogSource | undefined {
+    return this._catalog
+  }
+
+  public SetCatalog(catalog: ContentPackCatalogSource): void {
+    this._catalog = catalog
+  }
+
   public get Active(): boolean {
     if (this._missing) return false
     return this._active
@@ -531,6 +548,7 @@ class ContentPack {
       active: this._active,
       manifest: this._manifest,
       data: this._data,
+      ...(this._catalog ? { catalog: this._catalog } : {}),
     }
   }
 }
@@ -539,6 +557,7 @@ export { ContentPack }
 export type {
   PackIssue,
   IContentPack,
+  ContentPackCatalogSource,
   IContentPackManifest,
   IContentPackData,
   IExtraNpcFeatureEntry,

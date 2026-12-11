@@ -203,7 +203,9 @@ export async function updateItem(metadata: any, scope = 'item'): Promise<any> {
   return data
 }
 
-export async function getUploadPresigns(uris: string[]): Promise<Record<string, string>> {
+export type UploadTarget = string | { url: string; fields: Record<string, string> }
+
+export async function getUploadPresigns(uris: string[]): Promise<Record<string, UploadTarget>> {
   const url = new URL(`${invoke}/user`)
   url.searchParams.append('user_id', UserStore().Cognito.userId ?? '')
   url.searchParams.append('scope', 'presign')
@@ -216,7 +218,7 @@ export async function getUploadPresigns(uris: string[]): Promise<Record<string, 
 
   const data = await response.json()
   if (data?.error) throw new Error(data.error)
-  return data?.presigns ?? {}
+  return data?.posts ?? data?.presigns ?? {}
 }
 
 export async function batchUpsert(items: any[]): Promise<any> {
@@ -292,7 +294,16 @@ export class UnauthorizedError extends Error {
   }
 }
 
-export async function uploadToS3(data, presignedUrl, type = 'application/json') {
+function uploadRequest(target: UploadTarget, body, type: string): [string, RequestInit] {
+  if (typeof target === 'string')
+    return [target, { method: 'PUT', body, headers: { 'Content-Type': type } }]
+  const form = new FormData()
+  Object.entries(target.fields).forEach(([name, value]) => form.append(name, value))
+  form.append('file', new Blob([body], { type }))
+  return [target.url, { method: 'POST', body: form }]
+}
+
+export async function uploadToS3(data, target: UploadTarget, type = 'application/json') {
   const isPreSerialized = typeof data === 'string'
   logger.info(`Uploading data to S3, size=${isPreSerialized ? data.length : 'object'}`)
 
@@ -301,13 +312,7 @@ export async function uploadToS3(data, presignedUrl, type = 'application/json') 
   const body = isPreSerialized ? data : type === 'application/json' ? JSON.stringify(data) : data
 
   try {
-    const response = await fetch(presignedUrl, {
-      method: 'PUT',
-      body,
-      headers: {
-        'Content-Type': type,
-      },
-    })
+    const response = await fetch(...uploadRequest(target, body, type))
     logger.info(`Response from S3 upload: ${response.status}`)
 
     if (response.ok) {

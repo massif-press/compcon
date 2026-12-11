@@ -231,6 +231,7 @@ export const UserStore = defineStore('cloud', {
       const fileData = await this.readAsBinaryStringAsync(file)
       const lcp = await parseContentPack(fileData as string)
       lcp.active = true
+      lcp.catalog = { sortkey: dbItem.sortkey, game_id: dbItem.game_id, item_uri: dbItem.uri }
       return lcp
     },
     async downloadLcp(dbItem: any): Promise<void> {

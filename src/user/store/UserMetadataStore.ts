@@ -15,6 +15,7 @@ export type SyncSettings = {
   itemTypes: string[]
   includeSettings: boolean
   includeShared: boolean
+  includeLcps: boolean
   autoBackupFrequency: string
   autoBackupLimit: number
   autoBackupPrunePct: number
@@ -35,6 +36,7 @@ export const DefaultSyncSettings: SyncSettings = {
   itemTypes: ['pilot', 'pilotgroup', 'npc', 'campaign', 'encounter', 'collectionitem'],
   includeSettings: true,
   includeShared: true,
+  includeLcps: false,
   autoBackupFrequency: 'none',
   autoBackupLimit: 30,
   autoBackupPrunePct: 30,
@@ -73,7 +75,9 @@ export class UserMetadata {
     this.Username = data.username
     this.CreatedAt = data.created_at
     this.UpdatedAt = data.updated_at
-    this.SyncSettings = data.sync_settings ?? structuredClone(DefaultSyncSettings)
+    this.SyncSettings = data.sync_settings
+      ? { includeLcps: false, ...data.sync_settings }
+      : structuredClone(DefaultSyncSettings)
     this.CollectionSubscriptionSettings =
       data.collection_subscription_settings ?? structuredClone(DefaultCollectionSettings)
     this.UserSettingData = data.user_setting_data

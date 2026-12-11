@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { CloudController, DbItemMetadata } from '@/classes/components/cloud/CloudController'
 import { forEachPooled } from '@/classes/components/cloud/CloudSyncOrchestrator'
+import { syncLcps } from '@/classes/components/cloud/LcpSync'
 import type { ICloudSyncable } from '@/classes/components/cloud/ICloudSyncable'
 import { normalizeItemType } from '@/classes/components/cloud/ItemTypeMap'
 import { setSyncTimer as setSyncTimerService } from './SyncService'
@@ -228,6 +229,16 @@ export const SyncStore = defineStore('sync', {
           failures.push({ item, error: e })
         }
       })
+
+      try {
+        await syncLcps()
+      } catch (e) {
+        logger.error('AutoSync LCP sync error:', e)
+        notifStore.addCloudNotification(
+          i18n.global.t('notify.lcp.syncFailed', { n: 1 }, 1),
+          'error'
+        )
+      }
 
       await CloudDataStore().setMetadataFromDynamo()
 

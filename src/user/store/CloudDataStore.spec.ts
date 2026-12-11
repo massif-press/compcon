@@ -94,7 +94,7 @@ describe('storage getters', () => {
 
 describe('getLocalItem', () => {
   it('ignores non-item rows', () => {
-    for (const key of ['meta', 'archive_1', 'image_x.png', 'collection_c1'])
+    for (const key of ['meta', 'archive_1', 'image_x.png', 'collection_c1', 'lcp_TEST_A'])
       expect(store().getLocalItem(key)).toBeUndefined()
   })
 
@@ -133,6 +133,11 @@ describe('setCloudDataItem', () => {
     expect(store().CloudItems).toHaveLength(1)
     expect(store().CloudArchives).toHaveLength(1)
     expect(store().CloudImages).toHaveLength(1)
+  })
+
+  it('files lcp rows under CloudLcps', () => {
+    store().setCloudDataItem(row('lcp_TEST_A'))
+    expect(store().CloudLcps.map(x => x.sortkey)).toEqual(['lcp_TEST_A'])
   })
 
   it('merges a row it already holds', () => {
@@ -216,6 +221,33 @@ describe('setMetadataFromDynamo', () => {
     })
   }
 
+  it('counts live lcp rows toward storage', async () => {
+    vi.mocked(getUserDataChanged).mockResolvedValue({
+      serverTime: 1000,
+      items: [row('lcp_TEST_A', { size: 40 }), row('lcp_TEST_B', { size: 60, deleted: 900 })],
+    })
+
+    await store().setMetadataFromDynamo()
+    expect(store().CloudLcps).toHaveLength(2)
+    expect(store().CloudStorageUsed).toBe(40)
+  })
+
+  it('stops counting an lcp row once tombstoned', async () => {
+    vi.mocked(getUserDataChanged).mockResolvedValue({
+      serverTime: 1000,
+      items: [row('lcp_TEST_A', { size: 40 })],
+    })
+    await store().setMetadataFromDynamo()
+    vi.mocked(getUserDataChanged).mockResolvedValue({
+      serverTime: 2000,
+      items: [row('lcp_TEST_A', { size: 0, deleted: 1500 })],
+    })
+
+    await store().setMetadataFromDynamo()
+    expect(store().CloudLcps[0].deleted).toBe(1500)
+    expect(store().CloudStorageUsed).toBe(0)
+  })
+
   it('shares one request between overlapping calls', async () => {
     vi.mocked(getUserDataChanged).mockResolvedValue({ serverTime: 1000, items: [] })
     await Promise.all([store().setMetadataFromDynamo(), store().setMetadataFromDynamo()])
@@ -244,6 +276,12 @@ describe('permDeleteFlaggedItems', () => {
     expect(store().CloudItems.map(x => x.sortkey)).toEqual(['savedata_pilot_KEEP'])
   })
 
+  it('purges tombstoned lcp rows', async () => {
+    store().CloudLcps = [row('lcp_TEST_A', { deleted: 1 }), row('lcp_TEST_B')] as any
+    expect(await store().permDeleteFlaggedItems()).toBe(1)
+    expect(store().CloudLcps.map(x => x.sortkey)).toEqual(['lcp_TEST_B'])
+  })
+
   it('falls back to single deletes when a batch fails', async () => {
     vi.mocked(bulkDelete).mockRejectedValue(new Error('TEST'))
     store().CloudItems = [row('savedata_pilot_TEST1', { deleted: 1 })] as any
@@ -256,10 +294,12 @@ describe('deleteAllCloudData', () => {
   it('deletes every row and forgets remote items', async () => {
     store().CloudItems = [row('savedata_pilot_TEST1')] as any
     store().CloudArchives = [row('archive_1')] as any
+    store().CloudLcps = [row('lcp_TEST_A')] as any
     UserMetadataStore().UserMetadata.RemoteItems = ['TEST1']
 
     await store().deleteAllCloudData()
-    expect(vi.mocked(bulkDelete).mock.calls[0][1]).toHaveLength(2)
+    expect(vi.mocked(bulkDelete).mock.calls[0][1]).toHaveLength(3)
+    expect(store().CloudLcps).toEqual([])
     expect(store().CloudItems).toEqual([])
     expect(UserMetadataStore().UserMetadata.RemoteItems).toEqual([])
     expect(UserMetadataStore().setUserMetadata).toHaveBeenCalled()

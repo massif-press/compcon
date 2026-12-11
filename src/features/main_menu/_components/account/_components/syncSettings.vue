@@ -94,6 +94,33 @@
           />
         </v-col>
       </v-row>
+      <v-checkbox
+        :model-value="settings.includeLcps"
+        :disabled="patreonTier < 1 || checkingLcpSize"
+        :loading="checkingLcpSize"
+        :label="$t('mainMenu.syncSettings.includeLcps')"
+        :hint="
+          patreonTier < 1
+            ? $t('mainMenu.syncSettings.lcpSyncTierRequired')
+            : $t('mainMenu.syncSettings.includeLcpsHelp')
+        "
+        persistent-hint
+        density="compact"
+        color="accent"
+        @update:model-value="setIncludeLcps"
+      />
+      <div
+        v-if="lcpQuotaError"
+        class="text-caption text-error"
+      >
+        {{ lcpQuotaError }}
+      </div>
+      <div
+        v-else-if="!settings.includeLcps && hasCloudLcps"
+        class="text-caption text-disabled"
+      >
+        {{ $t('mainMenu.syncSettings.lcpCloudCopiesRemain') }}
+      </div>
       <v-fade-transition>
         <div
           v-if="settingsDirty"
@@ -185,6 +212,8 @@
   import { computed, ref, watch } from 'vue'
   import { notify } from '@/util/notify'
   import { UserStore } from '@/stores'
+  import { CloudDataStore } from '@/user/store/CloudDataStore'
+  import { eligibleUploadBytes, lcpPendingCount } from '@/classes/components/cloud/LcpSync'
 
   const settingsDirty = ref(false)
   const loadingSync = ref(false)
@@ -192,6 +221,8 @@
   const storeSyncing = computed(() => UserStore().IsSyncing)
   const selectedItems = ref([] as string[])
   const forceCustom = ref(false)
+  const checkingLcpSize = ref(false)
+  const lcpQuotaError = ref('')
 
   const metadata = computed(() => {
     return UserStore().UserMetadata
@@ -199,12 +230,20 @@
   const settings = computed(() => {
     return UserStore().UserMetadata.SyncSettings
   })
+  const lcpsPendingSync = computed(() => lcpPendingCount())
+  const hasCloudLcps = computed(() => CloudDataStore().CloudLcps.some(x => !x.deleted))
   const itemsPendingSync = computed(() => {
-    return UserStore().AllItemsToSync.length + UserStore().AllRemoteItemsToSync.length
+    return (
+      UserStore().AllItemsToSync.length +
+      UserStore().AllRemoteItemsToSync.length +
+      lcpsPendingSync.value
+    )
   })
   const syncCountLabel = computed(() => {
     const items = UserStore().AllItemsToSync
-    if (!items.length) return t('enums.syncItemCount.item', { n: 0 }, 0)
+    const lcps = lcpsPendingSync.value
+    const lcpPart = lcps ? [t('enums.syncItemCount.lcp', { n: lcps }, lcps)] : []
+    if (!items.length) return lcpPart[0] ?? t('enums.syncItemCount.item', { n: 0 }, 0)
     const counts: Record<string, number> = {}
     for (const item of items) {
       const type = item.ItemType?.toLowerCase() ?? 'item'
@@ -219,7 +258,7 @@
         n
       )
     )
-    return parts.join(' · ')
+    return [...parts, ...lcpPart].join(' · ')
   })
   const lastSyncTime = computed(() => {
     return UserStore().SyncSettings?.lastSyncTime ?? 0
@@ -293,6 +332,29 @@
     } else if (preset === 'custom') {
       forceCustom.value = true
     }
+  }
+  async function setIncludeLcps(value: boolean | null) {
+    lcpQuotaError.value = ''
+    if (value) {
+      checkingLcpSize.value = true
+      try {
+        const needed = await eligibleUploadBytes()
+        const store = UserStore()
+        if (store.CloudStorageUsed + needed > store.MaxCloudStorage) {
+          lcpQuotaError.value = t('mainMenu.syncSettings.lcpSyncExceedsQuota', {
+            needed: (needed / 1024 / 1024).toFixed(1),
+          })
+          return
+        }
+      } catch {
+        lcpQuotaError.value = t('mainMenu.syncSettings.lcpSyncCheckFailed')
+        return
+      } finally {
+        checkingLcpSize.value = false
+      }
+    }
+    settings.value.includeLcps = !!value
+    await UserStore().setUserMetadata()
   }
   async function updateSyncSettings() {
     loadingSync.value = true

@@ -14,6 +14,7 @@ import { ContentCollectionStore } from '@/features/compendium/store'
 import { NpcStore } from '@/features/gm/store/npc_store'
 import { NarrativeStore } from '@/features/gm/store/narrative_store'
 import logger from '../logger'
+import type { LcpRow } from '@/classes/components/cloud/LcpSync'
 
 export interface SyncableItem {
   ID: string
@@ -42,6 +43,7 @@ export const CloudDataStore = defineStore('cloudData', {
     CloudItems: [] as dbItemMeta[],
     CloudArchives: [] as dbItemMeta[],
     CloudImages: [] as dbItemMeta[],
+    CloudLcps: [] as LcpRow[],
     UserPublishedCollections: [] as dbItemMeta[],
     RemoteCollections: [] as CollectionMetadata[],
     LastQuery: 0,
@@ -91,6 +93,7 @@ export const CloudDataStore = defineStore('cloudData', {
       this.CloudItems = []
       this.CloudArchives = []
       this.CloudImages = []
+      this.CloudLcps = []
       this.UserPublishedCollections = []
       this.CloudSizeMap = {}
       _isFirstMetadataLoad = true
@@ -112,7 +115,8 @@ export const CloudDataStore = defineStore('cloudData', {
         datatype === 'meta' ||
         datatype === 'archive' ||
         datatype === 'image' ||
-        datatype === 'collection'
+        datatype === 'collection' ||
+        datatype === 'lcp'
       )
         return undefined
       const rawType = parts[1]
@@ -151,6 +155,9 @@ export const CloudDataStore = defineStore('cloudData', {
           break
         case 'image':
           arrType = 'CloudImages'
+          break
+        case 'lcp':
+          arrType = 'CloudLcps'
           break
         case 'collection': {
           const localOwnedCollection = ContentCollectionStore().ContentCollections.find(
@@ -195,6 +202,7 @@ export const CloudDataStore = defineStore('cloudData', {
         this.CloudArchives = []
         this.CloudItems = []
         this.CloudImages = []
+        this.CloudLcps = []
         this.UserPublishedCollections = []
 
         const result = await getUserDataChanged(authStore.Cognito.userId!, 0)
@@ -206,6 +214,11 @@ export const CloudDataStore = defineStore('cloudData', {
         const newSizeMap: Record<string, number> = {}
         const localIndex = this.buildLocalIndex()
         result.items.forEach((item: any) => {
+          if (item.sortkey.startsWith('lcp_')) {
+            this.setCloudDataItem(item)
+            if (!item.deleted && item.size) newSizeMap[item.sortkey] = item.size
+            return
+          }
           if (item.deleted) {
             const localItem = this.getLocalItem(item.sortkey, localIndex)
             if (localItem) {
@@ -240,6 +253,12 @@ export const CloudDataStore = defineStore('cloudData', {
         }
 
         result.items.forEach((item: any) => {
+          if (item.sortkey.startsWith('lcp_')) {
+            this.setCloudDataItem(item)
+            if (!item.deleted && item.size) this.CloudSizeMap[item.sortkey] = item.size
+            else delete this.CloudSizeMap[item.sortkey]
+            return
+          }
           const localItem = this.getLocalItem(item.sortkey)
           if (item.deleted) {
             delete this.CloudSizeMap[item.sortkey]
@@ -281,13 +300,13 @@ export const CloudDataStore = defineStore('cloudData', {
     },
     async permDeleteFlaggedItems(): Promise<number> {
       const umStore = UserMetadataStore()
-      const flagged = this.CloudItems.filter(x => x.deleted)
+      const flagged = [...this.CloudItems, ...this.CloudLcps].filter(x => x.deleted)
 
       const BULK_SIZE = 25
       for (let i = 0; i < flagged.length; i += BULK_SIZE) {
         const batch = flagged.slice(i, i + BULK_SIZE)
         const sortkeys = batch.map(item => item.sortkey)
-        const uris = batch.filter(item => item.uri).map(item => item.uri)
+        const uris = batch.flatMap(item => (item.uri ? [item.uri] : []))
         try {
           const result = await bulkDelete(umStore.UserMetadata.UserID, sortkeys, uris)
           if (result.unprocessed > 0) {
@@ -308,18 +327,24 @@ export const CloudDataStore = defineStore('cloudData', {
 
       const deletedSortkeys = new Set(flagged.map(x => x.sortkey))
       this.CloudItems = this.CloudItems.filter(x => !deletedSortkeys.has(x.sortkey))
+      this.CloudLcps = this.CloudLcps.filter(x => !deletedSortkeys.has(x.sortkey))
 
       return flagged.length
     },
     async deleteAllCloudData(): Promise<void> {
       const umStore = UserMetadataStore()
-      const allItems = [...this.CloudItems, ...this.CloudArchives, ...this.CloudImages]
+      const allItems = [
+        ...this.CloudItems,
+        ...this.CloudArchives,
+        ...this.CloudImages,
+        ...this.CloudLcps,
+      ]
 
       const BULK_SIZE = 25
       for (let i = 0; i < allItems.length; i += BULK_SIZE) {
         const batch = allItems.slice(i, i + BULK_SIZE)
         const sortkeys = batch.map(item => item.sortkey)
-        const uris = batch.filter(item => item.uri).map(item => item.uri)
+        const uris = batch.flatMap(item => (item.uri ? [item.uri] : []))
 
         try {
           const result = await bulkDelete(umStore.UserMetadata.UserID, sortkeys, uris)
@@ -339,6 +364,7 @@ export const CloudDataStore = defineStore('cloudData', {
       this.CloudItems = []
       this.CloudArchives = []
       this.CloudImages = []
+      this.CloudLcps = []
       this.UserPublishedCollections = []
       umStore.UserMetadata.RemoteItems = []
       await umStore.setUserMetadata()
