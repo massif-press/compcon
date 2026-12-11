@@ -93,7 +93,7 @@
               flat
               tile
               :label="$t('ui.selectors.addNewImage')"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
               class="mt-1 mb-2"
               :disabled="loading || store.CloudStorageFull || !store.IsLoggedIn"
               @change="onFileChange($event)"
@@ -213,9 +213,10 @@
     const size = stagedImage.value.size
 
     const res = await updateItem(CloudController.ImageMetadata(filename, ext, size))
-    if (!res.presign.upload) throw new Error('Failed to get presigned uri')
+    const target = res.presign?.post ?? res.presign?.upload
+    if (!target) throw new Error('Failed to get presigned uri')
 
-    await uploadToS3(stagedImage.value, res.presign.upload, type)
+    await uploadToS3(stagedImage.value, target, type)
     await store.refreshDbData()
     notify({
       type: 'success',

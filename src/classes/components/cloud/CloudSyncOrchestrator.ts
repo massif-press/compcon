@@ -7,6 +7,7 @@ import {
   updateItem,
   uploadToS3,
   batchUpsert,
+  type UploadTarget,
 } from '@/io/apis/account'
 import logger from '@/user/logger'
 import { allSyncableTypes, normalizeItemType } from './ItemTypeMap'
@@ -161,7 +162,7 @@ class CloudSyncOrchestrator {
           return { item, savedata, meta }
         })
 
-        let presigns: Record<string, string>
+        let presigns: Record<string, UploadTarget>
         try {
           presigns = await getUploadPresigns(chunkData.map(p => p.meta.uri))
         } catch (e: any) {
