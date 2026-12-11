@@ -15,7 +15,6 @@ Build LCP language patches (.llp). Three modes:
   bundle <file.lcp> <patch.llp> [more.llp ...] [--out <file>]
     Add finished .llp patches to a .lcp so the pack and its translations ship as one file.
 
-Keys match exactly what the localize() resolver reads, so authors don't need to guess paths.
 */
 
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs'
@@ -37,7 +36,7 @@ import CoreLayer from '../src/classes/npc/eidolon/core_layer.json' with { type: 
 import PersistentTraits from '../src/classes/npc/eidolon/persistent_traits.json' with { type: 'json' }
 
 // Weblate locale code -> app locale code
-const ALIAS = { zh_Hans: 'zh', pt_BR: 'pt' }
+const ALIAS = { zh_Hans: 'zh', zh_Hant: 'zh-Hant', pt_BR: 'pt' }
 const appLocale = code => ALIAS[code] ?? code
 
 const readJson = p => JSON.parse(readFileSync(p, 'utf8'))

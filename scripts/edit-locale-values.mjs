@@ -13,7 +13,7 @@ if (!opsPath) {
 const flag = name => (flags.includes(name) ? flags[flags.indexOf(name) + 1] : null)
 const write = flags.includes('--write')
 const localesRepo = flag('--locales') ?? '../compcon-locales'
-const ALIAS = { zh_Hans: 'zh', pt_BR: 'pt' }
+const ALIAS = { zh_Hans: 'zh', zh_Hant: 'zh-Hant', pt_BR: 'pt' }
 const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other']
 
 const { default: ops } = await import(resolve(opsPath))

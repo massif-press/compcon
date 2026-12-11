@@ -11,6 +11,7 @@ export const SUPPORTED_LOCALES = [
   { code: 'ja', name: '日本語', dir: 'ltr' },
   { code: 'ko', name: '한국어', dir: 'ltr' },
   { code: 'zh', name: '中文', dir: 'ltr' },
+  { code: 'zh-Hant', name: '繁體中文', dir: 'ltr' },
   { code: 'ar', name: 'العربية', dir: 'rtl' },
   { code: 'pt', name: 'Português', dir: 'ltr' },
   { code: 'hi', name: 'हिन्दी', dir: 'ltr' },

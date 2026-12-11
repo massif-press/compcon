@@ -5,7 +5,7 @@ const COMPONENTS = ['ui', 'lancer-data', 'lancer-srd']
 const STATS_URL = slug => `https://hosted.weblate.org/api/components/compcon/${slug}/statistics/`
 const DEST = 'src/i18n/completeness.json'
 
-const ALIAS = { zh_Hans: 'zh', pt_BR: 'pt' }
+const ALIAS = { zh_Hans: 'zh', zh_Hant: 'zh-Hant', pt_BR: 'pt' }
 
 const codes = new Set(
   [...readFileSync('src/i18n/index.ts', 'utf8').matchAll(/code:\s*'([^']+)'/g)].map(m => m[1])
