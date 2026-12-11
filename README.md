@@ -58,12 +58,6 @@ yarn build && yarn preview
 
 ---
 
-## Project Structure
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for a detailed breakdown of the domain model, controller pattern, state management, cloud sync, and UI conventions.
-
----
-
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request - it covers branching conventions, commit format, code standards, and what kinds of PRs are in scope.
