@@ -5384,7 +5384,6 @@ __metadata:
     expr-eval: "npm:^2.0.2"
     fast-check: "npm:^4.9.0"
     happy-dom: "npm:^20.11.1"
-    husky: "npm:^9.1.7"
     jsonc-eslint-parser: "npm:^3.1.0"
     jszip: "npm:3.10.1"
     lint-staged: "npm:^16.2.7"
@@ -7084,15 +7083,6 @@ __metadata:
   version: 2.0.2
   resolution: "html-escaper@npm:2.0.2"
   checksum: 10c0/208e8a12de1a6569edbb14544f4567e6ce8ecc30b9394fcaa4e7bb1e60c12a7c9a1ed27e31290817157e8626f3a4f29e76c8747030822eb84a6abb15c255f0a0
-  languageName: node
-  linkType: hard
-
-"husky@npm:^9.1.7":
-  version: 9.1.7
-  resolution: "husky@npm:9.1.7"
-  bin:
-    husky: bin.js
-  checksum: 10c0/35bb110a71086c48906aa7cd3ed4913fb913823715359d65e32e0b964cb1e255593b0ae8014a5005c66a68e6fa66c38dcfa8056dbbdfb8b0187c0ffe7ee3a58f
   languageName: node
   linkType: hard
 

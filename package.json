@@ -18,8 +18,7 @@
     "locales": "node scripts/locales.mjs",
     "rules:table": "node scripts/gen-rules-table.mjs",
     "rules:check": "node scripts/gen-rules-table.mjs --check",
-    "build:lcp-script": "npx --yes esbuild@0.25.12 scripts/build-llp.mjs --bundle --platform=node --format=esm --legal-comments=none --banner:js=\"$(sed -n '/^\\/\\*!/,/^\\*\\//p' scripts/build-llp.mjs)\" --outfile=build-lcp.mjs",
-    "prepare": "husky"
+    "build:lcp-script": "npx --yes esbuild@0.25.12 scripts/build-llp.mjs --bundle --platform=node --format=esm --legal-comments=none --banner:js=\"$(sed -n '/^\\/\\*!/,/^\\*\\//p' scripts/build-llp.mjs)\" --outfile=build-lcp.mjs"
   },
   "lint-staged": {
     "*.{ts,vue}": [
@@ -77,7 +76,6 @@
     "eslint-plugin-vuejs-accessibility": "^2.5.0",
     "fast-check": "^4.9.0",
     "happy-dom": "^20.11.1",
-    "husky": "^9.1.7",
     "jsonc-eslint-parser": "^3.1.0",
     "lint-staged": "^16.2.7",
     "madge": "^8.0.0",
