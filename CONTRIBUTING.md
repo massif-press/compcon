@@ -12,8 +12,6 @@ Thank you for your interest in contributing to COMP/CON, the official digital to
 - [Setting Up Your Development Environment](#setting-up-your-development-environment)
 - [Project Structure](#project-structure)
 - [Development Workflow](#development-workflow)
-- [Testing](#testing)
-  - [Lancer Rules Testing](#lancer-rules-testing)
 - [Coding Standards](#coding-standards)
 - [Submitting a Pull Request](#submitting-a-pull-request)
 - [Reporting Bugs](#reporting-bugs)
