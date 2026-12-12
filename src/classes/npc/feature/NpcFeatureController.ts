@@ -25,6 +25,7 @@ interface INpcFeatureSaveData {
 class NpcFeatureController implements IFeatureContainer {
   public readonly Parent: Unit
   private _selectedFeatures: NpcFeature[] = []
+  private _unloadedFeatures: { index: number; raw: INpcFeatureSaveData['features'][number] }[] = []
 
   public constructor(parent: Unit) {
     this.Parent = parent
@@ -130,10 +131,12 @@ class NpcFeatureController implements IFeatureContainer {
 
   public ClearFeatures(): void {
     this._selectedFeatures = []
+    this._unloadedFeatures = []
   }
 
   public ResetFeatures() {
     this._selectedFeatures = []
+    this._unloadedFeatures = []
 
     if (this.Parent.NpcClassController.HasClass)
       (this.Parent.NpcClassController.Class as NpcClass).BaseFeatures.forEach(f => {
@@ -168,6 +171,7 @@ class NpcFeatureController implements IFeatureContainer {
         data: combatModifiedData as INpcFeatureData,
       })
     })
+    parent.NpcFeatureController._unloadedFeatures.forEach(x => features.splice(x.index, 0, x.raw))
     target.features = features
   }
 
@@ -175,29 +179,37 @@ class NpcFeatureController implements IFeatureContainer {
     assertController(parent.NpcFeatureController, 'NpcFeatureController')
 
     parent.NpcFeatureController._selectedFeatures = []
-    data.features?.forEach(x => {
-      const id = typeof x === 'string' ? x : x.id
-      if (CompendiumStore().has('NpcFeatures', id)) {
-        const ref = CompendiumStore().referenceByID('NpcFeatures', id) as NpcFeature
-        const clone = NpcFeatureFactory.Build<NpcFeature>(
-          sourceFeatureData(ref.ItemData as INpcFeatureData)
-        )
-        if (x.instanceId) clone.InstanceID = x.instanceId
-        clone.Used = x.data?.isUsed || false
-        if ((x.data as any)?.flavorName) clone.Name = (x.data as any).flavorName
-        if ((x.data as any)?.flavorDescription)
-          clone.FlavorDescription = (x.data as any).flavorDescription
-        parent.NpcFeatureController._selectedFeatures.push(clone)
-      } else if (!!x.data && Object.keys(x.data).length) {
-        const built = NpcFeatureFactory.Build<NpcFeature>(x.data)
-        if (x.instanceId) built.InstanceID = x.instanceId
-        built.Used = (x.data as any)?.isUsed || false
-        if ((x.data as any)?.flavorName) built.Name = (x.data as any).flavorName
-        if ((x.data as any)?.flavorDescription)
-          built.FlavorDescription = (x.data as any).flavorDescription
-        parent.NpcFeatureController._selectedFeatures.push(built)
+    parent.NpcFeatureController._unloadedFeatures = []
+    let error: unknown
+    data.features?.forEach((x, index) => {
+      try {
+        const id = typeof x === 'string' ? x : x.id
+        if (CompendiumStore().has('NpcFeatures', id)) {
+          const ref = CompendiumStore().referenceByID('NpcFeatures', id) as NpcFeature
+          const clone = NpcFeatureFactory.Build<NpcFeature>(
+            sourceFeatureData(ref.ItemData as INpcFeatureData)
+          )
+          if (x.instanceId) clone.InstanceID = x.instanceId
+          clone.Used = x.data?.isUsed || false
+          if ((x.data as any)?.flavorName) clone.Name = (x.data as any).flavorName
+          if ((x.data as any)?.flavorDescription)
+            clone.FlavorDescription = (x.data as any).flavorDescription
+          parent.NpcFeatureController._selectedFeatures.push(clone)
+        } else if (!!x.data && Object.keys(x.data).length) {
+          const built = NpcFeatureFactory.Build<NpcFeature>(x.data)
+          if (x.instanceId) built.InstanceID = x.instanceId
+          built.Used = (x.data as any)?.isUsed || false
+          if ((x.data as any)?.flavorName) built.Name = (x.data as any).flavorName
+          if ((x.data as any)?.flavorDescription)
+            built.FlavorDescription = (x.data as any).flavorDescription
+          parent.NpcFeatureController._selectedFeatures.push(built)
+        }
+      } catch (e) {
+        error ??= e
+        parent.NpcFeatureController._unloadedFeatures.push({ index, raw: x })
       }
     })
+    if (error) throw error
   }
 }
 

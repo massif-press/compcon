@@ -49,6 +49,7 @@ const authItch = async (access_token: string) => {
   if (!response.ok)
     throw new Error(`Itch callback failed: ${response.status} ${await response.text()}`)
   const data = await response.json()
+  if (!data?.user?.id) throw new Error('Itch callback returned no user')
   return data
 }
 
