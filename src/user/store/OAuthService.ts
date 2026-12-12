@@ -68,8 +68,6 @@ export async function refreshItchData(ctx: OAuthContext): Promise<string> {
     return 'success'
   } catch (err) {
     logger.error('OAuthService: Error refreshing Itch data:', err)
-    ctx.UserMetadata.ItchData = { hasItch: false, user: { id: 1 }, gamedata: [] }
-    ctx.setUserMetadata()
     return 'error'
   }
 }

@@ -86,6 +86,12 @@ export class UserMetadata {
   }
 }
 
+const oauthState = (meta: { PatreonData: unknown; ItchData: unknown }) => ({
+  patreon_data: JSON.stringify(meta.PatreonData),
+  itch_data: JSON.stringify(meta.ItchData),
+})
+let _syncedOAuth = oauthState(new UserMetadata({}))
+
 let _pendingMetadataResolvers: Array<() => void> = []
 let _lastUserMetadataFetch = 0
 const USER_METADATA_TTL_MS = 30_000
@@ -108,11 +114,15 @@ const _debouncedSetUserMetadata = debounce(
         sync_settings: umStore.UserMetadata.SyncSettings,
         user_setting_data: Client.UserProfile.Serialize(userSettings),
         lcp_configs: userSettings.LcpConfigs,
-        patreon_data: umStore.UserMetadata.PatreonData,
-        itch_data: umStore.UserMetadata.ItchData,
         v2_cloud_import_status: umStore.UserMetadata.V2CloudImportStatus,
       }
+      const oauth = oauthState(umStore.UserMetadata)
+      if (oauth.patreon_data !== _syncedOAuth.patreon_data)
+        payload.patreon_data = umStore.UserMetadata.PatreonData
+      if (oauth.itch_data !== _syncedOAuth.itch_data)
+        payload.itch_data = umStore.UserMetadata.ItchData
       await patchItem('meta', payload)
+      _syncedOAuth = oauth
     } catch (e) {
       logger.error('setUserMetadata: failed to patch cloud metadata', e)
     } finally {
@@ -156,6 +166,7 @@ export const UserMetadataStore = defineStore('userMetadata', {
       }
       _lastUserMetadataFetch = Date.now()
       this.UserMetadata = new UserMetadata(data)
+      _syncedOAuth = oauthState(this.UserMetadata)
 
       const { UserStore } = await import('./index')
       const uStore = UserStore()

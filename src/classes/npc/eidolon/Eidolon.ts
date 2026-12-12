@@ -57,6 +57,7 @@ class Eidolon extends Npc implements ICombatant, IInstanceable {
   private _tier: number
 
   private _layers: EidolonLayerInstance[]
+  private _unloadedLayers: { index: number; raw: IEidolonLayerInstanceData }[] = []
 
   public constructor(data?: EidolonData) {
     super(data)
@@ -69,11 +70,12 @@ class Eidolon extends Npc implements ICombatant, IInstanceable {
 
     this._layers = []
 
-    const loaded = (data?.layer_data ?? []).flatMap(l => {
+    const loaded = (data?.layer_data ?? []).flatMap((l, index) => {
       try {
         return [new EidolonLayerInstance(l, this)]
       } catch (e) {
         Npc.LoadError(this, e, 'Eidolon Layer data')
+        this._unloadedLayers.push({ index, raw: l })
         return []
       }
     })
@@ -257,6 +259,7 @@ class Eidolon extends Npc implements ICombatant, IInstanceable {
 
   public CopyLayersFrom(source: Eidolon) {
     this._layers = source.Layers.map(l => new EidolonLayerInstance(l.Serialize(), this))
+    this._unloadedLayers = []
     this.layersChanged()
   }
 
@@ -277,6 +280,7 @@ class Eidolon extends Npc implements ICombatant, IInstanceable {
       manifesting: eidolon.Manifesting || undefined,
       layer_data: eidolon.Layers.map(l => l.Serialize()),
     } as EidolonData
+    eidolon._unloadedLayers.forEach(x => data.layer_data.splice(x.index, 0, x.raw))
 
     SaveController.Serialize(eidolon, data)
     CloudController.Serialize(eidolon, data)
