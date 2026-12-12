@@ -213,8 +213,14 @@
 
   async function updateItch() {
     loading.value = true
-    await UserStore().refreshItchData()
+    const status = await UserStore().refreshItchData()
     loading.value = false
+    if (status === 'error')
+      notify({
+        title: t('notify.account.itchLinkFailedTitle'),
+        text: t('notify.account.itchLinkFailedText'),
+        color: 'error',
+      })
   }
   async function loginWithItch() {
     const isDevSite = window.location.origin.includes('dev.compcon.app')
