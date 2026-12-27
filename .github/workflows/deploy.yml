@@ -1,0 +1,71 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master, dev]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SITE: ${{ github.ref_name == 'master' && 'prod' || 'dev' }}
+      CALLBACK_URI: ${{ github.ref_name == 'master' && 'https://compcon.app/oauth/callback' || 'https://dev.compcon.app/oauth/callback' }}
+      DISTRIBUTION_ID: ${{ github.ref_name == 'master' && 'EGCMIXC9E2X7E' || 'E1JN9FLXGI3C61' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build
+        env:
+          FRONTEND_ENV: ${{ secrets.FRONTEND_ENV }}
+          VITE_APP_OAUTH_CALLBACK_URI: ${{ env.CALLBACK_URI }}
+          VITE_APP_OAUTH_DEV_CALLBACK_URI: ${{ env.CALLBACK_URI }}
+          NODE_OPTIONS: --max_old_space_size=6144
+        run: |
+          test -n "$FRONTEND_ENV"
+          printf '%s\n' "$FRONTEND_ENV" > .env.production.local
+          yarn build-nocheck
+          test -s dist/index.html
+          test -s dist/sw.js
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/compcon-frontend-${{ env.SITE }}-deploy
+          aws-region: us-east-1
+
+      - name: Upload
+        run: |
+          BUCKET="s3://compcon-frontend-$SITE"
+          REVALIDATE='public, max-age=0, must-revalidate'
+          aws s3 sync dist "$BUCKET" --only-show-errors --exclude '*' --include 'assets/*' --include 'icons/*' \
+            --cache-control 'public, max-age=31536000, immutable'
+          aws s3 sync dist "$BUCKET" --only-show-errors --exclude '*' --include 'img/*' \
+            --cache-control 'public, max-age=2592000'
+          aws s3 sync dist "$BUCKET" --only-show-errors --cache-control "$REVALIDATE" \
+            --exclude 'assets/*' --exclude 'icons/*' --exclude 'img/*' \
+            --exclude _headers --exclude _redirects \
+            --exclude index.html --exclude sw.js --exclude manifest.webmanifest
+          aws s3 cp dist/manifest.webmanifest "$BUCKET/manifest.webmanifest" --only-show-errors \
+            --cache-control "$REVALIDATE" --content-type application/manifest+json
+          aws s3 cp dist/index.html "$BUCKET/index.html" --only-show-errors --cache-control "$REVALIDATE"
+          aws s3 cp dist/sw.js "$BUCKET/sw.js" --only-show-errors --cache-control "$REVALIDATE"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*' > /dev/null
