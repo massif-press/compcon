@@ -2359,8 +2359,8 @@
       "thanksSupport": "Thank you for your generous support of @:{'common.appName'}!"
     },
     "syncSettings": {
-      "includeLcps": "Sync LCPs across devices",
-      "includeLcpsHelp": "Installed LCPs sync to your other devices. Uploaded packs count toward your cloud storage; official catalog packs do not.",
+      "includeLcps": "Sync LCPs",
+      "includeLcpsHelp": "Installed LCPs sync to your other devices. Packs present in the in-app catalog will not count towards your cloud storage limit.",
       "lcpSyncTierRequired": "Requires a Patreon subscription (any tier).",
       "lcpSyncExceedsQuota": "Not enough cloud storage: your LCPs need {needed} MB. Free up space or remove packs, then try again.",
       "lcpSyncCheckFailed": "Unable to check LCP storage size. Check your connection and try again.",
