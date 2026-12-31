@@ -117,7 +117,7 @@ class Stats {
     heat: '0/0/0',
     heatcap: '0/0/0',
     repairCapacity: '0/0/0',
-    attackBonus: '1/2/3',
+    attackBonus: '0/0/0',
     techAttack: '0/0/0',
     limitedBonus: '0/0/0',
     speed: '0/0/0',

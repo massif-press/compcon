@@ -3,7 +3,7 @@
 **Generated from `lancer-rules.json` by `scripts/gen-rules-table.mjs`. Do not edit.**
 Run `yarn rules:table` after adding or changing a rule. CI fails if this file is out of date.
 
-149 rules and 15 interaction rules, covered by 341 tests in `src/__tests__/rules/`.
+149 rules and 15 interaction rules, covered by 342 tests in `src/__tests__/rules/`.
 
 | File | Holds |
 |---|---|
@@ -214,7 +214,7 @@ Run `yarn rules:table` after adding or changing a rule. CI fails if this file is
 | `T-NPC-actions-03` | the NPC action list | The NPC quick actions are Boost, Grapple, Hide, Prepare, Skirmish, Ram, Quick Tech, and Search; the full actions are Barrage, Disengage, Full Tech, Improvised Attack, and Stabilize. NPC Skirmish attacks with one Auxiliary, Main, or Heavy weapon; Barrage with up to two, or one Superheavy. | AUTO | `actors` (1) |
 | `T-NPC-damage-01` | NPCs deal fixed damage and cannot crit | NPCs deal fixed damage rather than rolling, and cannot land critical hits unless a template grants it. | AUTO | `actors` (1) |
 | `T-NPC-fulltech-01` | NPC full tech allows two *different* quick tech options | An NPC FULL TECH takes one full tech option or two *different* quick tech options. | AUTO | `actors` (1) |
-| `T-NPC-grappleram-01` | NPC grapple and ram use a tiered bonus | NPC GRAPPLE, RAM, and IMPROVISED ATTACK use a tiered attack bonus of +1/2/3; improvised attacks deal 3/4/6 by tier. | AUTO | `actors`, `eidolons` (4) |
+| `T-NPC-grappleram-01` | NPC grapple and ram use a tiered bonus | NPC GRAPPLE, RAM, and IMPROVISED ATTACK use a tiered attack bonus of +1/2/3; improvised attacks deal 3/4/6 by tier. | AUTO | `actors`, `eidolons` (5) |
 | `T-NPC-grunt-01` | a Grunt is destroyed by any external heat | An NPC with the Grunt template is destroyed outright by heat from any external source, without a meltdown. Self-inflicted heat behaves normally. | AUTO | `actors` (2) |
 | `T-NPC-invade-01` | the NPC invade differs from the PC one | The NPC INVADE is a SYSTEMS versus E-DEFENSE tech attack dealing 2 heat and IMPAIRED until the end of the target's next turn — not the PC FRAGMENT SIGNAL, which also applies SLOWED. | ASSIST | `actors` (1) |
 | `T-NPC-overwatch-01` | an NPC may overwatch once between turns | An NPC takes OVERWATCH on the same terms a player character does: a 1/round reaction skirmish with the triggering weapon, never with an ordnance weapon. | ASSIST | `actors` (1) |

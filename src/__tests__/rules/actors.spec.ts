@@ -99,6 +99,18 @@ describe('NPCs', () => {
     expect(Stats.TieredDefaults.ram).toBe('1/2/3')
   })
 
+  it('T-NPC-grappleram-01: the tiered bonus stays off weapon attacks', () => {
+    for (const tier of [1, 2, 3]) {
+      const unit = npc()
+      unit.NpcClassController.Tier = tier
+      const c = unit.CombatController
+
+      expect(max(c, StatKey.GRAPPLE)).toBe(tier)
+      expect(max(c, StatKey.RAM)).toBe(tier)
+      expect(c.AttackBonus).toBe(0)
+    }
+  })
+
   it('T-NPC-grappleram-01: a PC has no separate grapple or ram bonus', () => {
     expect(Rules.BaseGrapple).toBe(0)
     expect(Rules.BaseRam).toBe(0)
